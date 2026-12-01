@@ -104,10 +104,10 @@
 
   <!-- Top-Right Status & Controls Bar -->
   <div class="fixed top-3 right-3 z-20 flex flex-wrap items-center justify-end gap-1.5 max-w-[76vw]">
-    <div class="hud-panel rounded-2xl px-3 py-2 flex items-center gap-2.5 text-[11px] font-medium">
-      <span class="flex items-center gap-1.5 text-emerald-400 font-semibold">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        Online: <span id="online-count">14</span>
+    <div onclick="checkAIConnectionStatus(true)" id="ai-connection-pill" class="hud-panel rounded-2xl px-3 py-2 flex items-center gap-2.5 text-[11px] font-medium cursor-pointer hover:border-amber-400/50 transition" title="Klik untuk cek ulang koneksi AI (/api/chat)">
+      <span id="ai-status-wrapper" class="flex items-center gap-1.5 text-rose-400 font-semibold">
+        <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-rose-400"></span>
+        <span id="ai-status-text">AI Disconnect</span>
       </span>
       <span class="text-slate-600 hidden sm:inline">|</span>
       <span class="text-amber-300 font-semibold hidden lg:inline" id="active-flow-badge">Siaga</span>
@@ -157,7 +157,7 @@
   </div>
 
   <!-- Left Sidebar Navigation & Owner Profile -->
-  <aside class="fixed top-16 left-3 bottom-36 z-20 w-52 hud-panel rounded-3xl p-3 hidden md:flex flex-col justify-between overflow-hidden">
+  <aside class="fixed top-16 left-3 bottom-64 z-20 w-52 hud-panel rounded-3xl p-3 hidden md:flex flex-col justify-between overflow-hidden">
     <div class="overflow-y-auto custom-scroll pr-0.5 space-y-2.5">
       <!-- SuperSEIYA Profile -->
       <div onclick="focusRoom('owner-room')" class="cursor-pointer flex flex-col items-center text-center pt-1 pb-2 border-b border-white/10 hover:bg-white/5 rounded-2xl transition">
@@ -240,15 +240,15 @@
     <div id="right-panel-body" class="overflow-y-auto custom-scroll space-y-2 text-[11px] pr-0.5"></div>
   </aside>
 
-  <!-- Bottom-Left Minimizable Team Chat & Command Input Widget -->
-  <div id="chat-widget" class="fixed bottom-3 left-3 z-20 w-80 sm:w-[420px] hud-panel rounded-3xl p-3 transition-all duration-200">
+  <!-- Bottom-Left Minimizable Team Chat & Command Input Widget (5-Row Textarea) -->
+  <div id="chat-widget" class="fixed bottom-3 left-3 z-20 w-80 sm:w-[440px] hud-panel rounded-3xl p-3 transition-all duration-200">
     <div class="flex items-center justify-between border-b border-white/10 pb-1.5 text-[11px]">
       <div class="flex items-center gap-2.5">
         <span class="font-bold text-amber-400 border-b-2 border-amber-400 pb-0.5">Team Chat & Perintah</span>
         <span id="chat-unread-badge" class="hidden px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold">0 baru</span>
       </div>
       <div class="flex items-center gap-1.5">
-        <span class="text-[10px] text-emerald-400 font-semibold">● Live</span>
+        <span id="chat-ai-mini-status" class="text-[10px] text-rose-400 font-semibold">● AI Disconnect</span>
         <button type="button" id="chat-minimize-btn" aria-expanded="true" onclick="toggleChatMinimize()" title="Minimize Chat" class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center">
           <span id="chat-minimize-icon">−</span>
         </button>
@@ -256,19 +256,24 @@
     </div>
 
     <div id="chat-collapsible-body" class="pt-2">
-      <div id="chat-feed" class="space-y-1.5 max-h-36 overflow-y-auto custom-scroll text-[11px] pr-1 mb-2 select-text" style="user-select: text;">
+      <div id="chat-feed" class="space-y-1.5 max-h-32 overflow-y-auto custom-scroll text-[11px] pr-1 mb-2 select-text" style="user-select: text;">
         <div class="flex items-baseline justify-between gap-2">
           <p><span class="font-bold text-amber-300">Maximus :</span> <span class="text-slate-200">Kantor aktif! Seluruh agen dapat berinteraksi ke pantry, sapa antar-studio, atau istirahat di lounge.</span></p>
           <span class="text-[10px] text-slate-500 shrink-0">10:15</span>
         </div>
       </div>
-      <form onsubmit="handleChatSubmit(event)" class="flex items-center gap-1.5">
-        <select id="chat-sender-select" class="bg-slate-900 border border-white/15 rounded-xl px-2 py-1.5 text-[10px] text-amber-300 font-semibold focus:outline-none">
-          <option value="SuperSEIYA">SuperSEIYA (Owner)</option>
-          <option value="Komisaris">Komisaris (Human)</option>
-        </select>
-        <input id="chat-input" type="text" placeholder="Ketik desain, video, klip, kembali bekerja, istirahat..." class="flex-1 min-w-0 bg-white/5 border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400/60" />
-        <button type="submit" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition shrink-0">➤</button>
+      <form onsubmit="handleChatSubmit(event)" class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between gap-1.5">
+          <select id="chat-sender-select" class="bg-slate-900 border border-white/15 rounded-xl px-2.5 py-1 text-[10px] text-amber-300 font-semibold focus:outline-none">
+            <option value="SuperSEIYA">SuperSEIYA (Owner)</option>
+            <option value="Komisaris">Komisaris (Human)</option>
+          </select>
+          <span class="text-[9px] text-slate-400">Enter: Kirim • Shift+Enter: Baris baru</span>
+        </div>
+        <div class="flex items-end gap-1.5">
+          <textarea id="chat-input" rows="5" onkeydown="handleChatTextareaKeydown(event)" placeholder="Ketik perintah desain, video, klip, kembali bekerja, istirahat... (5 baris)" class="flex-1 min-w-0 bg-white/5 border border-white/15 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400/60 resize-none custom-scroll leading-relaxed select-text" style="user-select: text;"></textarea>
+          <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition shrink-0 self-end">➤</button>
+        </div>
       </form>
     </div>
   </div>
@@ -605,6 +610,81 @@
       pt.position.set(cfg.x, cfg.y, cfg.z);
       scene.add(pt);
     });
+
+    // =========================================================================
+    // AI CONNECTION STATUS (AI Connect / AI Disconnect)
+    // =========================================================================
+    let isAIConnected = false;
+
+    function setAIConnectionUI(connected, note = '') {
+      isAIConnected = Boolean(connected);
+      const wrapper = document.getElementById('ai-status-wrapper');
+      const dot = document.getElementById('ai-status-dot');
+      const textEl = document.getElementById('ai-status-text');
+      const chatMiniStatus = document.getElementById('chat-ai-mini-status');
+      const pill = document.getElementById('ai-connection-pill');
+
+      if (wrapper && dot && textEl) {
+        if (isAIConnected) {
+          wrapper.className = 'flex items-center gap-1.5 text-emerald-400 font-semibold';
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+          textEl.textContent = 'AI Connect';
+          if (pill) pill.title = 'AI Terhubung (/api/chat aktif) • Klik untuk cek ulang';
+        } else {
+          wrapper.className = 'flex items-center gap-1.5 text-rose-400 font-semibold';
+          dot.className = 'w-2 h-2 rounded-full bg-rose-400';
+          textEl.textContent = 'AI Disconnect';
+          if (pill) pill.title = (note || 'AI Tidak Terhubung ke /api/chat') + ' • Klik untuk coba hubungkan';
+        }
+      }
+
+      if (chatMiniStatus) {
+        if (isAIConnected) {
+          chatMiniStatus.className = 'text-[10px] text-emerald-400 font-semibold';
+          chatMiniStatus.textContent = '● AI Connect';
+        } else {
+          chatMiniStatus.className = 'text-[10px] text-rose-400 font-semibold';
+          chatMiniStatus.textContent = '● AI Disconnect';
+        }
+      }
+    }
+
+    async function checkAIConnectionStatus(manualTrigger = false) {
+      const textEl = document.getElementById('ai-status-text');
+      if (manualTrigger && textEl) {
+        textEl.textContent = 'Checking AI...';
+      }
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'OPTIONS',
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (res.ok || res.status === 204 || res.status === 405) {
+          setAIConnectionUI(true);
+          if (manualTrigger) {
+            addActivity('🟢', 'AI Connect', 'Koneksi ke endpoint AI (/api/chat) aktif');
+          }
+          return true;
+        }
+        setAIConnectionUI(false, `HTTP ${res.status}`);
+        if (manualTrigger) {
+          addActivity('🔴', 'AI Disconnect', `Server AI merespons status ${res.status}`);
+        }
+        return false;
+      } catch (err) {
+        clearTimeout(timer);
+        setAIConnectionUI(false, 'Endpoint /api/chat tidak terjangkau');
+        if (manualTrigger) {
+          addActivity('🔴', 'AI Disconnect', 'Backend AI (/api/chat) belum aktif atau tidak terjangkau');
+        }
+        return false;
+      }
+    }
 
     // =========================================================================
     // 2. PROCEDURAL TEXTURES, WALL SIGNAGE & FURNITURE WITH BACKRESTS
@@ -2211,7 +2291,6 @@
       humanCommissioners.forEach(human => {
         characterEntities.push(createRobloxAvatar(human, false));
       });
-      document.getElementById('online-count').textContent = characterEntities.length;
       renderRightPanel();
     }
 
@@ -2736,33 +2815,6 @@
       renderRightPanel();
     }
 
-    function toggleLoungeMode() {
-      triggerRestAllAgentsByAuthority();
-    }
-
-    function toggleLoungeMode() {
-      if (currentSimMode === 'lounge') {
-        commandAllWork('kembali bekerja', 'SuperSEIYA');
-        return;
-      }
-      currentSimMode = 'lounge';
-      rapatDoorQueue.length = 0;
-      rapatDoorOccupantId = null;
-      rapatDoorOccupantTimer = 0;
-      document.getElementById('active-flow-badge').textContent = 'Ruang Istirahat';
-      document.getElementById('lounge-mode-label').textContent = 'Mode Kerja';
-      characterEntities.forEach(ent => {
-        if (ent.isOwner || ent.data.isHuman) return;
-        const seat = assignFreeLoungeSeat(ent.data.id);
-        ent.data.status = 'Istirahat di Lounge';
-        ent.targetPos.set(seat.x, 0.18, seat.z);
-        setAgentSpeechBubble(ent.data.id, 'Menuju kursi lounge ☕', 5.0);
-      });
-      focusRoom('lounge');
-      appendChat('Maximus', 'Sesi rekreasi/istirahat aktif di kursi Ruang Istirahat.');
-      renderRightPanel();
-    }
-
     // =========================================================================
     // 10. COMMISSIONER LOGIN (HUMAN CHARACTER IN RUANG KOMISARIS)
     // =========================================================================
@@ -3065,6 +3117,7 @@
         sub.textContent = 'Ringkasan status Owner, Komisaris & 13 AI Agent';
         content.innerHTML = `
           <div class="p-3.5 rounded-2xl bg-amber-400/10 border border-amber-400/30 space-y-2">
+            <div class="flex justify-between"><span class="text-slate-300">Status Koneksi AI:</span><span class="font-bold ${isAIConnected ? 'text-emerald-400' : 'text-rose-400'}">${isAIConnected ? 'AI Connect' : 'AI Disconnect'}</span></div>
             <div class="flex justify-between"><span class="text-slate-300">Owner (Duduk Ruang Owner):</span><span class="font-bold text-amber-300">SuperSEIYA</span></div>
             <div class="flex justify-between"><span class="text-slate-300">AI Manager Terpisah:</span><span class="font-bold text-sky-300">Maximus</span></div>
             <div class="flex justify-between"><span class="text-slate-300">AI Agent Aktif:</span><span class="font-bold text-white">13 Agen Romawi</span></div>
@@ -3076,8 +3129,9 @@
         sub.textContent = 'Konfigurasi simulasi & integrasi backend/WebSocket';
         content.innerHTML = `
           <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
-            <p class="font-bold text-white">Arsitektur Modular Aktif</p>
-            <p class="text-[11px] text-slate-300">Simulasi pergerakan jalur koridor, delegasi kata kunci Maximus ke Ruang Rapat, jam WIB real-time, tombol istirahat individu per agen, dan login Komisaris Human siap dihubungkan dengan endpoint API AI Agent & WebSocket.</p>
+            <p class="font-bold text-white">Status Koneksi AI: <span class="${isAIConnected ? 'text-emerald-400' : 'text-rose-400'}">${isAIConnected ? 'AI Connect' : 'AI Disconnect'}</span></p>
+            <p class="text-[11px] text-slate-300">Simulasi pergerakan jalur koridor, delegasi kata kunci Maximus ke Ruang Rapat, jam WIB real-time, tombol istirahat individu per agen, dan login Komisaris Human siap dihubungkan dengan endpoint API AI Agent (/api/chat).</p>
+            <button type="button" onclick="checkAIConnectionStatus(true)" class="w-full py-2 rounded-xl bg-sky-400 text-slate-950 font-bold">🔄 Cek Ulang Koneksi AI</button>
             <button type="button" onclick="openCommissionerLoginModal()" class="w-full py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold">🔐 Kelola Login Komisaris (Human)</button>
           </div>
         `;
@@ -3239,7 +3293,7 @@
       const row = document.createElement('div');
       row.className = 'flex items-baseline justify-between gap-2';
       row.innerHTML = `
-        <p><span class="font-bold text-amber-300">${sender} :</span> <span class="text-slate-200">${text}</span></p>
+        <p class="whitespace-pre-wrap"><span class="font-bold text-amber-300">${escapeHtmlSafe(sender)} :</span> <span class="text-slate-200">${escapeHtmlSafe(text)}</span></p>
         <span class="text-[10px] text-slate-500 shrink-0">${hhmm}</span>
       `;
       feed.appendChild(row);
@@ -3377,8 +3431,15 @@
       addActivity('⬇️', `Unduh Dokumen: ${filename}`, `Hasil kerja tim ${item.divisionLabel} diunduh untuk diperiksa`);
     }
 
+    function handleChatTextareaKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleChatSubmit(e);
+      }
+    }
+
     async function handleChatSubmit(e) {
-      e.preventDefault();
+      if (e && e.preventDefault) e.preventDefault();
       const input = document.getElementById('chat-input');
       const senderSelect = document.getElementById('chat-sender-select');
       const msg = input.value.trim();
@@ -3452,10 +3513,16 @@
             history: aiConversationHistory.slice(-6)
           })
         });
+        if (!response.ok) {
+          setAIConnectionUI(false, `HTTP ${response.status}`);
+          appendChat('Maximus', `AI Disconnect (HTTP ${response.status}). Backend AI tidak merespons dengan benar.`);
+          return;
+        }
+
         const data = await response.json();
+        setAIConnectionUI(true);
 
         if (Array.isArray(data.transcript) && data.transcript.length > 0) {
-          // Tampilkan percakapan berurutan antar agen di kotak chat & gelembung 3D
           for (let i = 0; i < data.transcript.length; i++) {
             const turn = data.transcript[i];
             await new Promise(r => setTimeout(r, i === 0 ? 150 : 750));
@@ -3470,7 +3537,6 @@
             aiConversationHistory.push({ role: 'model', sender: turn.agentName, text: turn.message });
           }
 
-          // Simpan dokumen hasil kerja lengkap agar bisa dilihat transkripnya & didownload
           if (data.deliverableDocument) {
             const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
             aiDeliverablesStore.unshift({
@@ -3495,7 +3561,8 @@
           appendChat('Maximus', data.error || 'Maaf, terjadi gangguan saat memproses perintah ke AI.');
         }
       } catch (err) {
-        appendChat('Sistem', 'Koneksi ke backend /api/chat gagal. Pastikan server berjalan.');
+        setAIConnectionUI(false, 'Koneksi ke /api/chat gagal');
+        appendChat('Sistem', 'AI Disconnect: Koneksi ke backend /api/chat gagal. Pastikan server AI berjalan.');
       }
     }
 
@@ -3651,6 +3718,8 @@
     window.onload = function () {
       updateRealTimeWIBClock();
       setInterval(updateRealTimeWIBClock, 1000);
+      checkAIConnectionStatus(false);
+      setInterval(() => checkAIConnectionStatus(false), 15000);
       buildSeiyaArchitecture();
       spawnAllCharacters();
       init3DOverlays();
