@@ -74,6 +74,22 @@
     #chat-widget.is-minimized #chat-collapsible-body {
       display: none;
     }
+    #left-sidebar-panel.is-minimized {
+      width: auto;
+      bottom: auto;
+      padding: 0.5rem 0.75rem;
+    }
+    #left-sidebar-panel.is-minimized #left-sidebar-body {
+      display: none;
+    }
+    #right-info-panel.is-minimized {
+      width: auto;
+      max-height: none;
+      padding: 0.5rem 0.75rem;
+    }
+    #right-info-panel.is-minimized #right-panel-collapsible-body {
+      display: none;
+    }
     .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(229, 184, 59, 0.35); border-radius: 99px; }
@@ -109,26 +125,8 @@
         <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-rose-400"></span>
         <span id="ai-status-text">AI Disconnect</span>
       </span>
-      <span class="text-slate-600 hidden sm:inline">|</span>
-      <span class="text-amber-300 font-semibold hidden lg:inline" id="active-flow-badge">Siaga</span>
     </div>
 
-    <!-- Autonomous Mode Toggle Button -->
-    <button type="button" onclick="toggleAutonomousSim()" id="autonomous-btn" class="hud-btn rounded-2xl px-3 py-2 text-[11px] font-bold text-sky-300 border-sky-400/40 flex items-center gap-1.5" title="Toggle Simulasi Interaksi Kantor Aktif (Pantry, Sapa Studio & Lounge)">
-      <span>🤖</span><span class="hidden sm:inline" id="autonomous-label">Simulasi: ON</span>
-    </button>
-
-    <!-- Speed Multiplier Toggle -->
-    <button type="button" onclick="toggleSpeedMultiplier()" id="speed-btn" class="hud-btn rounded-2xl px-3 py-2 text-[11px] font-semibold text-amber-300 flex items-center gap-1.5" title="Ubah Kecepatan Simulasi">
-      <span>⚡</span><span id="speed-label">Sim Speed: 1x</span>
-    </button>
-
-    <button type="button" onclick="openCommissionerLoginModal()" id="comm-login-btn" class="hud-btn rounded-2xl px-3 py-2 text-[11px] font-semibold text-emerald-300 flex items-center gap-1.5" title="Login Komisaris / Rekan Bisnis (Human)">
-      <span>🔐</span><span class="hidden sm:inline" id="comm-login-label">Login Komisaris</span>
-    </button>
-    <button type="button" onclick="openOwnerCommandModal()" class="hud-btn rounded-2xl px-3 py-2 text-[11px] font-bold text-amber-300 border-amber-400/40 flex items-center gap-1.5" title="Panggil Maximus & Kirim Perintah Berbasis Bidang">
-      <span>📣</span><span class="hidden sm:inline">Panggil AI & Perintah</span>
-    </button>
     <button type="button" onclick="openDeliverablesModal()" id="deliverables-btn" class="hud-btn rounded-2xl px-3 py-2 text-[11px] font-bold text-emerald-300 border-emerald-400/40 flex items-center gap-1.5" title="Lihat Percakapan Rapat Agen & Download Hasil Kerja">
       <span>📄</span><span class="hidden sm:inline">Hasil Kerja AI</span><span id="deliverables-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-400 text-slate-950 text-[9px] font-extrabold">0</span>
     </button>
@@ -140,9 +138,6 @@
     </button>
     <button type="button" onclick="toggleLightingMode()" id="lighting-mode-btn" class="hud-btn rounded-2xl px-3 py-2 text-[11px] font-semibold text-amber-300 flex items-center gap-1.5" title="Ganti Pencahayaan Senja Malam / Siang Terang">
       <span>🌙</span><span class="hidden xl:inline" id="lighting-mode-label">Senja Malam</span>
-    </button>
-    <button type="button" onclick="focusRoom('meeting-room')" class="hud-btn rounded-2xl px-3 py-2 text-[11px] font-semibold text-purple-300 flex items-center gap-1.5" title="Fokus ke Ruang Rapat">
-      <span>⚡</span><span class="hidden xl:inline">Rapat</span>
     </button>
     <button type="button" onclick="focusRoom('ai-hub')" class="hud-btn rounded-2xl px-3 py-2 text-[11px] font-semibold text-cyan-300 flex items-center gap-1.5" title="Fokus ke Ruang AI Hub">
       <span>🤖</span><span class="hidden xl:inline">AI Hub</span>
@@ -157,8 +152,14 @@
   </div>
 
   <!-- Left Sidebar Navigation & Owner Profile -->
-  <aside class="fixed top-16 left-3 bottom-64 z-20 w-52 hud-panel rounded-3xl p-3 hidden md:flex flex-col justify-between overflow-hidden">
-    <div class="overflow-y-auto custom-scroll pr-0.5 space-y-2.5">
+  <aside id="left-sidebar-panel" class="is-minimized fixed top-16 left-3 bottom-64 z-20 w-52 hud-panel rounded-3xl p-3 hidden md:flex flex-col justify-between overflow-hidden transition-all duration-200">
+    <div class="flex items-center justify-between gap-2 pb-1">
+      <span class="text-[11px] font-bold text-amber-400">Menu Studio</span>
+      <button type="button" id="left-sidebar-min-btn" aria-expanded="false" onclick="toggleLeftSidebarMinimize()" title="Perbesar Menu Kiri" class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center shrink-0">
+        <span id="left-sidebar-min-icon">+</span>
+      </button>
+    </div>
+    <div id="left-sidebar-body" class="overflow-y-auto custom-scroll pr-0.5 space-y-2.5 flex-1">
       <!-- SuperSEIYA Profile -->
       <div onclick="focusRoom('owner-room')" class="cursor-pointer flex flex-col items-center text-center pt-1 pb-2 border-b border-white/10 hover:bg-white/5 rounded-2xl transition">
         <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-b from-slate-700 to-slate-900 border border-amber-400/60 flex items-center justify-center shadow-lg mb-1.5">
@@ -179,9 +180,6 @@
       <nav id="sidebar-nav" class="flex flex-col gap-0.5 text-[11px] font-semibold">
         <button type="button" data-nav="home" onclick="handleNavClick('home')" class="nav-item w-full flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-bold">
           <span>🏠</span><span>Home</span>
-        </button>
-        <button type="button" data-nav="office" onclick="handleNavClick('office')" class="nav-item w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white">
-          <span>🏢</span><span>Virtual Office</span>
         </button>
         <button type="button" data-nav="hub" onclick="handleNavClick('hub')" class="nav-item w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-slate-300 hover:bg-white/10 hover:text-white">
           <span>⚡</span><span>AI Hub & Rapat</span>
@@ -215,29 +213,33 @@
         </button>
       </nav>
     </div>
-
-    <!-- Quick Action Footer -->
-    <div class="pt-2 border-t border-white/10 grid grid-cols-2 gap-1.5 text-[10px] font-bold">
-      <button type="button" onclick="openOwnerCommandModal()" class="py-1.5 px-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/30 truncate">📣 Panggil AI</button>
-      <button type="button" onclick="commandAllWork('kembali bekerja', 'SuperSEIYA')" class="py-1.5 px-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/30 truncate">💼 Kerja Semua</button>
-    </div>
   </aside>
 
   <!-- Right Floating Panel with Individual Agent Break Controls -->
-  <aside id="right-info-panel" class="fixed top-16 right-3 z-20 w-72 hud-panel rounded-3xl p-3.5 hidden lg:flex flex-col gap-2.5 max-h-[58vh]">
-    <div class="flex items-center justify-between border-b border-white/10 pb-2">
-      <div class="flex items-center gap-2 text-[11px] font-bold">
-        <button type="button" onclick="switchRightTab('activity')" id="rtab-activity" class="text-amber-400 border-b-2 border-amber-400 pb-0.5">Aktivitas</button>
-        <button type="button" onclick="switchRightTab('agents')" id="rtab-agents" class="text-slate-400 hover:text-white pb-0.5">Status & Istirahat Agen</button>
-        <button type="button" onclick="switchRightTab('commands')" id="rtab-commands" class="text-slate-400 hover:text-white pb-0.5">Log</button>
+  <aside id="right-info-panel" class="is-minimized fixed top-16 right-3 z-20 w-72 hud-panel rounded-3xl p-3.5 hidden lg:flex flex-col gap-2.5 max-h-[58vh] transition-all duration-200">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <span class="text-[11px] font-bold text-amber-400">Panel Aktivitas</span>
+        <span id="notif-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300">3</span>
       </div>
-      <span id="notif-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 text-amber-300">3</span>
+      <button type="button" id="right-panel-min-btn" aria-expanded="false" onclick="toggleRightPanelMinimize()" title="Perbesar Panel Kanan" class="w-6 h-6 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-xs flex items-center justify-center shrink-0">
+        <span id="right-panel-min-icon">+</span>
+      </button>
     </div>
-    <div id="queue-tracker-banner" class="px-2.5 py-1.5 rounded-xl bg-amber-400/10 border border-amber-400/25 text-[10px] text-amber-200 font-semibold flex items-center justify-between">
-      <span>Pintu Ruang Rapat:</span>
-      <span id="rapat-queue-readout">Antrean Kosong</span>
+    <div id="right-panel-collapsible-body" class="flex flex-col gap-2.5 overflow-hidden">
+      <div class="flex items-center justify-between border-b border-white/10 pb-2">
+        <div class="flex items-center gap-2 text-[11px] font-bold">
+          <button type="button" onclick="switchRightTab('activity')" id="rtab-activity" class="text-amber-400 border-b-2 border-amber-400 pb-0.5">Aktivitas</button>
+          <button type="button" onclick="switchRightTab('agents')" id="rtab-agents" class="text-slate-400 hover:text-white pb-0.5">Status & Istirahat Agen</button>
+          <button type="button" onclick="switchRightTab('commands')" id="rtab-commands" class="text-slate-400 hover:text-white pb-0.5">Log</button>
+        </div>
+      </div>
+      <div id="queue-tracker-banner" class="px-2.5 py-1.5 rounded-xl bg-amber-400/10 border border-amber-400/25 text-[10px] text-amber-200 font-semibold flex items-center justify-between">
+        <span>Pintu Ruang Rapat:</span>
+        <span id="rapat-queue-readout">Antrean Kosong</span>
+      </div>
+      <div id="right-panel-body" class="overflow-y-auto custom-scroll space-y-2 text-[11px] pr-0.5"></div>
     </div>
-    <div id="right-panel-body" class="overflow-y-auto custom-scroll space-y-2 text-[11px] pr-0.5"></div>
   </aside>
 
   <!-- Bottom-Left Minimizable Team Chat & Command Input Widget (5-Row Textarea) -->
@@ -266,7 +268,6 @@
         <div class="flex items-center justify-between gap-1.5">
           <select id="chat-sender-select" class="bg-slate-900 border border-white/15 rounded-xl px-2.5 py-1 text-[10px] text-amber-300 font-semibold focus:outline-none">
             <option value="SuperSEIYA">SuperSEIYA (Owner)</option>
-            <option value="Komisaris">Komisaris (Human)</option>
           </select>
           <span class="text-[9px] text-slate-400">Enter: Kirim • Shift+Enter: Baris baru</span>
         </div>
@@ -279,47 +280,47 @@
   </div>
 
   <!-- Bottom-Right Quick Action Cards -->
-  <div class="fixed bottom-3 right-3 z-20 flex flex-wrap items-center justify-end gap-1.5 max-w-[86vw]">
+  <div class="fixed bottom-3 right-3 z-20 flex flex-wrap items-center justify-end gap-1.5 max-w-[92vw] lg:max-w-[calc(100vw-480px)]">
     <!-- Real-Time WIB Clock Card -->
-    <div id="wib-clock-card" class="hud-panel rounded-2xl px-3 py-2 flex flex-col justify-center min-w-[136px] h-[54px] border border-amber-400/35">
-      <div class="flex items-center justify-between gap-1.5">
-        <span class="text-[9px] font-bold uppercase tracking-wider text-amber-400">Jam Real-Time</span>
-        <span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300">WIB</span>
+    <div id="wib-clock-card" class="hud-panel rounded-2xl px-3 py-1.5 flex flex-col justify-center border border-amber-400/35">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[8px] font-bold uppercase tracking-wider text-amber-400">Jam Real-Time</span>
+        <span class="text-[8px] font-extrabold px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300">WIB</span>
       </div>
-      <div id="realtime-wib-clock" class="text-xs font-extrabold text-white tracking-tight mt-0.5">--:--:-- WIB</div>
+      <div id="realtime-wib-clock" class="text-[11px] font-extrabold text-white tracking-tight leading-tight">--:--:-- WIB</div>
     </div>
 
     <!-- Single Button Right Beside Clock: Istirahat Semua Agen -->
-    <button type="button" onclick="triggerRestAllAgentsByAuthority()" id="rest-all-agents-btn" class="hud-btn rounded-2xl px-3.5 py-2.5 flex items-center justify-center gap-1.5 h-[54px] border border-amber-400/50 bg-amber-400/15 hover:bg-amber-400/25" title="Istirahatkan Semua Agen (Khusus Owner / Komisaris)">
-      <span class="text-sm">☕</span>
-      <span class="text-[11px] font-extrabold text-amber-300 whitespace-nowrap" id="rest-all-agents-label">Istirahat Semua Agen</span>
+    <button type="button" onclick="triggerRestAllAgentsByAuthority()" id="rest-all-agents-btn" class="hud-btn rounded-2xl px-3 py-2 flex items-center justify-center gap-1.5 border border-amber-400/60 bg-amber-100/90 hover:bg-amber-100 shadow-lg" title="Istirahatkan Semua Agen (Khusus Owner)">
+      <span class="text-xs">☕</span>
+      <span class="text-[11px] font-semibold text-amber-600 whitespace-nowrap" id="rest-all-agents-label">Istirahat Semua Agen</span>
     </button>
 
     <!-- Second Button Right Beside Clock: Pilih Agen Istirahat -->
-    <button type="button" onclick="openSelectAgentBreakModal()" id="select-agent-break-btn" class="hud-btn rounded-2xl px-3.5 py-2.5 flex items-center justify-center gap-1.5 h-[54px] border border-sky-400/45 bg-sky-500/15 hover:bg-sky-500/25" title="Pilih Agen Tertentu yang Mau Diistirahatkan (Khusus Owner / Komisaris)">
-      <span class="text-sm">🪑</span>
-      <span class="text-[11px] font-extrabold text-sky-300 whitespace-nowrap">Pilih Agen Istirahat</span>
+    <button type="button" onclick="openSelectAgentBreakModal()" id="select-agent-break-btn" class="hud-btn rounded-2xl px-3 py-2 flex items-center justify-center gap-1.5 border border-sky-400/60 bg-sky-100/90 hover:bg-sky-100 shadow-lg" title="Pilih Agen Tertentu yang Mau Diistirahatkan (Khusus Owner)">
+      <span class="text-xs">🪑</span>
+      <span class="text-[11px] font-semibold text-sky-600 whitespace-nowrap">Pilih Agen Istirahat</span>
     </button>
 
-    <button type="button" onclick="openOwnerCommandModal()" class="hud-btn rounded-2xl px-3 py-2.5 flex flex-col items-center gap-0.5 min-w-[78px] h-[54px] justify-center">
-      <span class="text-sm">📣</span>
-      <span class="text-[10px] font-bold text-amber-300">Panggil AI</span>
+    <button type="button" onclick="openOwnerCommandModal()" class="hud-btn rounded-2xl px-3 py-2 flex items-center gap-1.5 justify-center">
+      <span class="text-xs">📣</span>
+      <span class="text-[11px] font-semibold text-amber-300 whitespace-nowrap">Panggil AI</span>
     </button>
-    <button type="button" onclick="callAllHandsMeeting()" class="hud-btn rounded-2xl px-3 py-2.5 flex flex-col items-center gap-0.5 min-w-[78px] h-[54px] justify-center">
-      <span class="text-sm">⚡</span>
-      <span class="text-[10px] font-semibold text-sky-300">Rapat Semua</span>
+    <button type="button" onclick="callAllHandsMeeting()" class="hud-btn rounded-2xl px-3 py-2 flex items-center gap-1.5 justify-center" title="Ajak Rapat Seluruh 13 Agen di Ruang Rapat Utama">
+      <span class="text-xs">⚡</span>
+      <span class="text-[11px] font-semibold text-sky-300 whitespace-nowrap">Rapat Semua</span>
     </button>
-    <button type="button" onclick="commandAllWork('kembali bekerja', 'SuperSEIYA')" class="hud-btn rounded-2xl px-3 py-2.5 flex flex-col items-center gap-0.5 min-w-[78px] h-[54px] justify-center">
-      <span class="text-sm">💼</span>
-      <span class="text-[10px] font-semibold text-emerald-300">Kerja Semua</span>
+    <button type="button" onclick="commandAllWork('kembali bekerja', 'SuperSEIYA')" class="hud-btn rounded-2xl px-3 py-2 flex items-center gap-1.5 justify-center" title="Perintahkan Semua Agen Kembali Bekerja">
+      <span class="text-xs">💼</span>
+      <span class="text-[11px] font-semibold text-amber-200 whitespace-nowrap">Kerja Semua</span>
     </button>
-    <button type="button" onclick="openDrawer('rooms')" class="hud-btn rounded-2xl px-3 py-2.5 flex flex-col items-center gap-0.5 min-w-[72px] h-[54px] justify-center">
-      <span class="text-sm">📍</span>
-      <span class="text-[10px] font-semibold text-slate-200">Peta Kantor</span>
+    <button type="button" onclick="openDrawer('rooms')" class="hud-btn rounded-2xl px-3 py-2 flex items-center gap-1.5 justify-center">
+      <span class="text-xs">📍</span>
+      <span class="text-[11px] font-semibold text-slate-200 whitespace-nowrap">Peta Kantor</span>
     </button>
-    <button type="button" onclick="openDrawer('team')" class="hud-btn rounded-2xl px-3 py-2.5 flex flex-col items-center gap-0.5 min-w-[72px] h-[54px] justify-center">
-      <span class="text-sm">👥</span>
-      <span class="text-[10px] font-semibold text-slate-200">Cari Tim</span>
+    <button type="button" onclick="openDrawer('team')" class="hud-btn rounded-2xl px-3 py-2 flex items-center gap-1.5 justify-center">
+      <span class="text-xs">👥</span>
+      <span class="text-[11px] font-semibold text-slate-200 whitespace-nowrap">Cari Tim</span>
     </button>
   </div>
 
@@ -412,13 +413,13 @@
     </div>
   </div>
 
-  <!-- Modal 3: Pilih Agen yang Mau Diistirahatkan -->
+  <!-- Modal 2: Pilih Agen yang Mau Diistirahatkan -->
   <div id="select-agent-break-modal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="hud-panel rounded-3xl w-full max-w-lg p-6 border border-sky-400/40 max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-3">
         <div>
           <h3 class="font-extrabold text-base text-white">Pilih Agen yang Mau Diistirahatkan</h3>
-          <p class="text-xs text-sky-300">Khusus Owner (SuperSEIYA) atau Komisaris • Agen terpilih menuju kursi Ruang Istirahat</p>
+          <p class="text-xs text-sky-300">Khusus Owner (SuperSEIYA) • Agen terpilih menuju kursi Ruang Istirahat</p>
         </div>
         <button type="button" onclick="closeSelectAgentBreakModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center text-sm font-bold">✕</button>
       </div>
@@ -597,8 +598,7 @@
     const roomWarmLights = [
       { x: -10.8, y: 4.5, z: -15.8, intensity: 1.05, dist: 16 },
       { x: 0, y: 4.5, z: -16.2, intensity: 1.15, dist: 17 },
-      { x: 0, y: 4.2, z: -8.1, intensity: 1.0, dist: 14 },
-      { x: 10.8, y: 4.5, z: -15.8, intensity: 1.05, dist: 16 },
+      { x: 10.8, y: 4.5, z: -15.8, intensity: 1.15, dist: 17 },
       { x: -10.5, y: 4.5, z: -7.5, intensity: 0.95, dist: 16 },
       { x: 10.5, y: 4.5, z: -7.5, intensity: 0.95, dist: 16 },
       { x: 0, y: 4.8, z: 3.5, intensity: 1.15, dist: 18 },
@@ -752,29 +752,30 @@
       ctx.strokeRect(8, 8, 496, 240);
 
       if (withWelcome) {
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '600 24px Inter, sans-serif';
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '700 22px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('Welcome to', 256, 86);
+        ctx.fillText('WELCOME TO', 256, 78);
         ctx.fillStyle = '#f8fafc';
-        ctx.font = '800 54px Inter, sans-serif';
-        ctx.fillText('SEIYA Studio', 256, 152);
-        ctx.fillStyle = '#e5b83b';
-        ctx.font = '600 20px Inter, sans-serif';
-        ctx.fillText('Design • Build • Create', 256, 198);
+        ctx.font = '800 34px Inter, sans-serif';
+        ctx.fillText('SEIYA AI VIDEO', 256, 134);
+        ctx.fillText('BUSINESS', 256, 176);
+        ctx.fillStyle = '#00e5ff';
+        ctx.font = '600 18px Inter, sans-serif';
+        ctx.fillText('AI-Powered Video Production HQ', 256, 214);
       } else {
-        ctx.fillStyle = '#e5b83b';
-        ctx.fillRect(72, 130, 18, 66);
-        ctx.fillRect(98, 92, 22, 104);
-        ctx.fillRect(128, 108, 22, 88);
-        ctx.fillRect(158, 142, 18, 54);
+        ctx.fillStyle = '#00e5ff';
+        ctx.fillRect(46, 128, 16, 68);
+        ctx.fillRect(70, 90, 20, 106);
+        ctx.fillRect(98, 106, 20, 90);
+        ctx.fillRect(126, 140, 16, 56);
         ctx.fillStyle = '#ffffff';
-        ctx.font = '800 56px Inter, sans-serif';
+        ctx.font = '800 42px Inter, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('SEIYA', 202, 136);
-        ctx.fillStyle = '#e2e8f0';
-        ctx.font = '500 44px Inter, sans-serif';
-        ctx.fillText('Studio', 202, 186);
+        ctx.fillText('SEIYA AI VIDEO', 162, 134);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '700 36px Inter, sans-serif';
+        ctx.fillText('BUSINESS', 162, 184);
       }
       const tex = new THREE.CanvasTexture(c);
       tex.encoding = THREE.sRGBEncoding;
@@ -787,24 +788,32 @@
       const ctx = c.getContext('2d');
       ctx.clearRect(0, 0, 512, 512);
       ctx.beginPath();
-      ctx.arc(256, 256, 232, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(19, 23, 34, 0.92)';
+      ctx.arc(256, 256, 236, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(10, 17, 34, 0.94)';
       ctx.fill();
       ctx.lineWidth = 14;
-      ctx.strokeStyle = '#e5b83b';
+      ctx.strokeStyle = '#00e5ff';
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.arc(256, 256, 204, 0, Math.PI * 2);
+      ctx.arc(256, 256, 206, 0, Math.PI * 2);
       ctx.lineWidth = 4;
-      ctx.strokeStyle = 'rgba(229, 184, 59, 0.6)';
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.7)';
       ctx.stroke();
 
-      ctx.fillStyle = '#e5b83b';
-      ctx.fillRect(164, 245, 28, 96);
-      ctx.fillRect(204, 182, 34, 159);
-      ctx.fillRect(250, 206, 34, 135);
-      ctx.fillRect(296, 260, 28, 81);
+      ctx.fillStyle = '#00e5ff';
+      ctx.fillRect(164, 215, 28, 76);
+      ctx.fillRect(204, 162, 34, 129);
+      ctx.fillRect(250, 182, 34, 109);
+      ctx.fillRect(296, 230, 28, 61);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 30px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SEIYA AI VIDEO', 256, 342);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 26px Inter, sans-serif';
+      ctx.fillText('BUSINESS', 256, 376);
 
       const tex = new THREE.CanvasTexture(c);
       tex.encoding = THREE.sRGBEncoding;
@@ -815,49 +824,127 @@
       const c = document.createElement('canvas');
       c.width = 256; c.height = 160;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#090d16';
+      ctx.fillStyle = '#060c18';
       ctx.fillRect(0, 0, 256, 160);
 
       if (theme === 'clipper') {
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(10, 10, 150, 92);
-        ctx.fillStyle = '#a855f7';
-        ctx.fillRect(16, 16, 138, 80);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fillRect(170, 10, 76, 92);
-        const colors = ['#f59e0b', '#ec4899', '#38bdf8', '#10b981'];
-        for (let r = 0; r < 3; r++) {
+        // Short Video Studio (TikTok, Shorts, Reels 9:16 vertical previews + timeline)
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(10, 10, 236, 102);
+        const vColors = ['#00e5ff', '#ec4899', '#3b82f6'];
+        for (let v = 0; v < 3; v++) {
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(22 + v * 76, 16, 62, 90);
+          ctx.strokeStyle = vColors[v];
+          ctx.lineWidth = 2;
+          ctx.strokeRect(22 + v * 76, 16, 62, 90);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(48 + v * 76, 52); ctx.lineTo(62 + v * 76, 60); ctx.lineTo(48 + v * 76, 68);
+          ctx.fill();
+        }
+        const colors = ['#00e5ff', '#38bdf8', '#ec4899', '#10b981'];
+        for (let r = 0; r < 2; r++) {
           for (let k = 0; k < 5; k++) {
             ctx.fillStyle = colors[(r + k) % colors.length];
-            ctx.fillRect(12 + k * 46, 112 + r * 14, 40, 9);
+            ctx.fillRect(12 + k * 46, 120 + r * 15, 40, 10);
           }
         }
-      } else if (theme === 'cad') {
-        ctx.fillStyle = '#0c4a6e';
+      } else if (theme === 'editing') {
+        // Video Editing Room (Multi-track NLE timeline, audio waveforms, color wheels)
+        ctx.fillStyle = '#0b1324';
         ctx.fillRect(8, 8, 240, 144);
-        ctx.strokeStyle = 'rgba(186, 230, 253, 0.35)';
-        ctx.lineWidth = 1;
-        for (let x = 16; x < 248; x += 16) {
-          ctx.beginPath(); ctx.moveTo(x, 8); ctx.lineTo(x, 152); ctx.stroke();
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(14, 14, 140, 74);
+        ctx.strokeStyle = '#00e5ff';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(14, 14, 140, 74);
+        // Color grading wheels
+        [182, 222].forEach((cx, idx) => {
+          ctx.beginPath();
+          ctx.arc(cx, 50, 16, 0, Math.PI * 2);
+          ctx.strokeStyle = idx === 0 ? '#38bdf8' : '#00e5ff';
+          ctx.strokeRect(cx - 14, 72, 28, 12);
+          ctx.stroke();
+        });
+        // Multi-track timeline & audio waveform
+        const trackColors = ['#0284c7', '#00e5ff', '#6366f1', '#10b981'];
+        for (let t = 0; t < 4; t++) {
+          ctx.fillStyle = trackColors[t];
+          ctx.fillRect(14, 96 + t * 13, 228 - t * 18, 9);
         }
-        for (let y = 16; y < 152; y += 16) {
-          ctx.beginPath(); ctx.moveTo(8, y); ctx.lineTo(248, y); ctx.stroke();
+      } else if (theme === 'marketing') {
+        // Marketing & Distribution (YouTube, TikTok, Facebook, Instagram analytics)
+        ctx.fillStyle = '#091122';
+        ctx.fillRect(8, 8, 240, 144);
+        const badges = [
+          { label: 'YT', color: '#ef4444' },
+          { label: 'TT', color: '#00e5ff' },
+          { label: 'FB', color: '#3b82f6' },
+          { label: 'IG', color: '#ec4899' }
+        ];
+        badges.forEach((b, idx) => {
+          ctx.fillStyle = b.color;
+          ctx.fillRect(16 + idx * 58, 16, 50, 26);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 13px Inter, sans-serif';
+          ctx.fillText(b.label, 32 + idx * 58, 34);
+        });
+        // Bar chart analytics
+        for (let b = 0; b < 8; b++) {
+          const bh = 25 + ((b * 19) % 68);
+          ctx.fillStyle = b % 2 === 0 ? '#00e5ff' : '#38bdf8';
+          ctx.fillRect(20 + b * 28, 142 - bh, 18, bh);
         }
-        ctx.strokeStyle = '#e5b83b';
+      } else if (theme === 'aihub') {
+        // AI Hub Coordination & Automation Nodes
+        ctx.fillStyle = '#071120';
+        ctx.fillRect(8, 8, 240, 144);
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.35)';
+        ctx.lineWidth = 1.5;
+        for (let x = 24; x < 240; x += 24) {
+          ctx.beginPath(); ctx.moveTo(x, 12); ctx.lineTo(x, 148); ctx.stroke();
+        }
+        ctx.strokeStyle = '#00e5ff';
         ctx.lineWidth = 2.5;
-        ctx.strokeRect(42, 34, 172, 92);
-        ctx.strokeRect(72, 54, 112, 52);
+        ctx.beginPath();
+        ctx.moveTo(24, 110); ctx.lineTo(74, 65); ctx.lineTo(132, 84); ctx.lineTo(190, 38); ctx.lineTo(234, 52);
+        ctx.stroke();
+        [24, 74, 132, 190, 234].forEach((nx, i) => {
+          const ny = [110, 65, 84, 38, 52][i];
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(nx, ny, 5, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (theme === 'graphic') {
+        // Graphic Design & Thumbnail Canvas
+        ctx.fillStyle = '#0b1326';
+        ctx.fillRect(8, 8, 240, 144);
+        const grad = ctx.createLinearGradient(16, 16, 200, 120);
+        grad.addColorStop(0, '#0284c7');
+        grad.addColorStop(1, '#00e5ff');
+        ctx.fillStyle = grad;
+        ctx.fillRect(16, 16, 176, 102);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(26, 26, 156, 82);
+        // Layer panel
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(200, 16, 40, 128);
+        for (let l = 0; l < 5; l++) {
+          ctx.fillStyle = l === 0 ? '#00e5ff' : '#475569';
+          ctx.fillRect(205, 24 + l * 22, 30, 14);
+        }
       } else {
         const grad = ctx.createLinearGradient(0, 0, 256, 160);
         grad.addColorStop(0, '#0284c7');
-        grad.addColorStop(1, '#e5b83b');
+        grad.addColorStop(1, '#00e5ff');
         ctx.fillStyle = grad;
         ctx.fillRect(12, 12, 232, 112);
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
         ctx.moveTo(116, 52); ctx.lineTo(148, 68); ctx.lineTo(116, 84);
         ctx.fill();
-        ctx.fillStyle = '#ef4444';
+        ctx.fillStyle = '#00e5ff';
         ctx.fillRect(12, 134, 160, 10);
       }
       const tex = new THREE.CanvasTexture(c);
@@ -869,7 +956,7 @@
       const c = document.createElement('canvas');
       c.width = 256; c.height = 256;
       const ctx = c.getContext('2d');
-      ctx.fillStyle = '#090b10';
+      ctx.fillStyle = '#090f1d';
       ctx.fillRect(0, 0, 256, 256);
       if (theme === 'gold-abstract') {
         const g = ctx.createLinearGradient(0, 0, 256, 256);
@@ -884,22 +971,25 @@
         ctx.lineWidth = 4;
         ctx.strokeRect(24, 24, 208, 208);
       } else {
-        ctx.fillStyle = '#0c4a6e';
+        ctx.fillStyle = '#0a1628';
         ctx.fillRect(16, 16, 224, 224);
-        ctx.strokeStyle = '#7dd3fc';
+        ctx.strokeStyle = '#00e5ff';
         ctx.lineWidth = 3;
-        ctx.strokeRect(36, 36, 184, 184);
-        ctx.beginPath();
-        ctx.moveTo(36, 128); ctx.lineTo(220, 128);
-        ctx.moveTo(128, 36); ctx.lineTo(128, 220);
-        ctx.stroke();
+        ctx.strokeRect(32, 32, 192, 192);
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = 'bold 26px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('SEIYA', 128, 118);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.fillText('AI VIDEO', 128, 148);
       }
       const tex = new THREE.CanvasTexture(c);
       tex.encoding = THREE.sRGBEncoding;
       const grp = new THREE.Group();
       const frame = new THREE.Mesh(
         new THREE.BoxGeometry(w + 0.14, h + 0.14, 0.08),
-        new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.72, roughness: 0.25 })
+        new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.72, roughness: 0.25 })
       );
       grp.add(frame);
       const art = new THREE.Mesh(
@@ -911,34 +1001,36 @@
       return grp;
     }
 
-    function createRoomWallPlaque(title, subtitle, icon, width = 4.5, height = 1.44) {
+    function createRoomWallPlaque(title, subtitle, icon, width = 4.6, height = 1.38) {
       const c = document.createElement('canvas');
-      c.width = 1024; c.height = 320;
+      c.width = 1152; c.height = 320;
       const ctx = c.getContext('2d');
 
-      const bgGrad = ctx.createLinearGradient(0, 0, 1024, 320);
-      bgGrad.addColorStop(0, '#090b10');
-      bgGrad.addColorStop(1, '#131722');
+      // High-contrast dark navy signage with cyan & electric-blue accents
+      const bgGrad = ctx.createLinearGradient(0, 0, 1152, 320);
+      bgGrad.addColorStop(0, '#070d1a');
+      bgGrad.addColorStop(1, '#0f1c34');
       ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, 1024, 320);
+      ctx.fillRect(0, 0, 1152, 320);
 
-      ctx.strokeStyle = '#e5b83b';
-      ctx.lineWidth = 14;
-      ctx.strokeRect(14, 14, 996, 292);
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 12;
+      ctx.strokeRect(12, 12, 1128, 296);
 
-      ctx.fillStyle = '#e5b83b';
-      ctx.fillRect(34, 42, 16, 236);
+      ctx.fillStyle = '#00e5ff';
+      ctx.fillRect(30, 38, 14, 244);
 
-      ctx.font = '92px sans-serif';
-      ctx.fillText(icon, 74, 190);
+      ctx.font = '78px sans-serif';
+      ctx.fillText(icon, 66, 184);
 
+      // Exact requested room label in crisp white uppercase
       ctx.fillStyle = '#ffffff';
-      ctx.font = '900 68px Inter, sans-serif';
-      ctx.fillText(title.toUpperCase(), 196, 152);
+      ctx.font = '900 54px Inter, sans-serif';
+      ctx.fillText(title, 174, 152);
 
-      ctx.fillStyle = '#fde047';
-      ctx.font = '700 38px Inter, sans-serif';
-      ctx.fillText(subtitle, 196, 224);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 32px Inter, sans-serif';
+      ctx.fillText(subtitle, 174, 220);
 
       const tex = new THREE.CanvasTexture(c);
       tex.encoding = THREE.sRGBEncoding;
@@ -946,20 +1038,20 @@
       const plaqueGroup = new THREE.Group();
       const frame = new THREE.Mesh(
         new THREE.BoxGeometry(width, height, 0.1),
-        new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.78, roughness: 0.22 })
+        new THREE.MeshStandardMaterial({ color: 0x0b1528, metalness: 0.78, roughness: 0.22 })
       );
       plaqueGroup.add(frame);
 
       const face = new THREE.Mesh(
-        new THREE.PlaneGeometry(width - 0.14, height - 0.14),
+        new THREE.PlaneGeometry(width - 0.12, height - 0.12),
         new THREE.MeshBasicMaterial({ map: tex })
       );
       face.position.z = 0.055;
       plaqueGroup.add(face);
 
       const lightBar = new THREE.Mesh(
-        new THREE.BoxGeometry(width * 0.86, 0.06, 0.14),
-        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+        new THREE.BoxGeometry(width * 0.88, 0.055, 0.14),
+        new THREE.MeshBasicMaterial({ color: 0x00e5ff })
       );
       lightBar.position.set(0, height * 0.53, 0.06);
       plaqueGroup.add(lightBar);
@@ -970,8 +1062,8 @@
     // =========================================================================
     // 3. ARCHITECTURAL BUILDERS & FURNITURE (ALL CHAIRS HAVE BACKRESTS)
     // =========================================================================
-    const defaultWallMat = new THREE.MeshStandardMaterial({ color: 0x1d2332, roughness: 0.5, metalness: 0.12 });
-    const wallTrimMat = new THREE.MeshStandardMaterial({ color: 0x090b10, roughness: 0.35, metalness: 0.35 });
+    const defaultWallMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.48, metalness: 0.12 });
+    const wallTrimMat = new THREE.MeshStandardMaterial({ color: 0x0b1324, roughness: 0.35, metalness: 0.35 });
     const glassMat = new THREE.MeshPhysicalMaterial({
       color: 0xbae6fd,
       transparent: true,
@@ -1027,13 +1119,13 @@
       lintel.castShadow = true;
       group.add(lintel);
 
-      const goldDoorFrameMat = new THREE.MeshStandardMaterial({ color: 0xe5b83b, metalness: 0.72, roughness: 0.25 });
+      const cyanDoorFrameMat = new THREE.MeshStandardMaterial({ color: 0x00e5ff, metalness: 0.72, roughness: 0.25 });
       [-halfDoor, halfDoor].forEach(ox => {
-        const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.45, thickness + 0.05), goldDoorFrameMat);
+        const jamb = new THREE.Mesh(new THREE.BoxGeometry(0.09, 2.45, thickness + 0.05), cyanDoorFrameMat);
         jamb.position.set(center + ox, 1.225, 0);
         group.add(jamb);
       });
-      const topJamb = new THREE.Mesh(new THREE.BoxGeometry(doorWidth + 0.18, 0.08, thickness + 0.05), goldDoorFrameMat);
+      const topJamb = new THREE.Mesh(new THREE.BoxGeometry(doorWidth + 0.18, 0.08, thickness + 0.05), cyanDoorFrameMat);
       topJamb.position.set(center, 2.45, 0);
       group.add(topJamb);
 
@@ -1189,6 +1281,57 @@
       chair.position.set(0, 0, 0.68);
       g.add(chair);
 
+      // Detailed desk accessories: keyboard, mouse, mousepad, PC tower, coffee mug
+      const mousepad = new THREE.Mesh(
+        new THREE.BoxGeometry(0.95, 0.015, 0.34),
+        new THREE.MeshStandardMaterial({ color: 0x090f1d, roughness: 0.85 })
+      );
+      mousepad.position.set(0, 0.81, 0.16);
+      g.add(mousepad);
+
+      const keyboard = new THREE.Mesh(
+        new THREE.BoxGeometry(0.46, 0.025, 0.16),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4 })
+      );
+      keyboard.position.set(-0.08, 0.825, 0.16);
+      g.add(keyboard);
+
+      const kbGlow = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.01, 0.12),
+        new THREE.MeshBasicMaterial({ color: 0x00e5ff })
+      );
+      kbGlow.position.set(-0.08, 0.836, 0.16);
+      g.add(kbGlow);
+
+      const mouse = new THREE.Mesh(
+        new THREE.BoxGeometry(0.08, 0.03, 0.12),
+        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.3 })
+      );
+      mouse.position.set(0.28, 0.825, 0.16);
+      g.add(mouse);
+
+      const pcTower = new THREE.Mesh(
+        new THREE.BoxGeometry(0.24, 0.52, 0.48),
+        new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.6, roughness: 0.3 })
+      );
+      pcTower.position.set(0.84, 0.26, -0.1);
+      pcTower.castShadow = true;
+      g.add(pcTower);
+
+      const pcLed = new THREE.Mesh(
+        new THREE.BoxGeometry(0.02, 0.42, 0.03),
+        new THREE.MeshBasicMaterial({ color: 0x00e5ff })
+      );
+      pcLed.position.set(0.72, 0.28, 0.14);
+      g.add(pcLed);
+
+      const mug = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.045, 0.04, 0.1, 10),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
+      );
+      mug.position.set(-0.82, 0.85, 0.2);
+      g.add(mug);
+
       g.position.set(x, 0.14, z);
       g.rotation.y = rotY;
       scene.add(g);
@@ -1290,31 +1433,9 @@
       doorGlassPanel.position.set(0, 1.35, -11.6);
       scene.add(doorGlassPanel);
 
-      const hubFloor = new THREE.Mesh(
-        new THREE.BoxGeometry(4.4, 0.04, 4.2),
-        new THREE.MeshStandardMaterial({ color: 0x162238, roughness: 0.35 })
-      );
-      hubFloor.position.set(0, 0.19, -8.1);
-      hubFloor.receiveShadow = true;
-      scene.add(hubFloor);
-
-      const hubTrimMat = new THREE.MeshBasicMaterial({ color: 0xe5b83b });
-      const hubTrimNorth = new THREE.Mesh(new THREE.BoxGeometry(4.48, 0.025, 0.07), hubTrimMat);
-      hubTrimNorth.position.set(0, 0.212, -10.2);
-      scene.add(hubTrimNorth);
-      const hubTrimSouth = new THREE.Mesh(new THREE.BoxGeometry(4.48, 0.025, 0.07), hubTrimMat);
-      hubTrimSouth.position.set(0, 0.212, -6.0);
-      scene.add(hubTrimSouth);
-      const hubTrimWest = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.025, 4.28), hubTrimMat);
-      hubTrimWest.position.set(-2.2, 0.212, -8.1);
-      scene.add(hubTrimWest);
-      const hubTrimEast = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.025, 4.28), hubTrimMat);
-      hubTrimEast.position.set(2.2, 0.212, -8.1);
-      scene.add(hubTrimEast);
-
-      const goldEmissive = new THREE.MeshBasicMaterial({ color: 0xe5b83b });
+      const cyanEmissive = new THREE.MeshBasicMaterial({ color: 0x00e5ff });
       [-3.3, 3.3].forEach(lx => {
-        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, 18.8), goldEmissive);
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.02, 18.8), cyanEmissive);
         strip.position.set(lx, 0.19, -1.2);
         scene.add(strip);
       });
@@ -1327,7 +1448,7 @@
       scene.add(welcomeMat);
 
       const medallion = new THREE.Mesh(
-        new THREE.PlaneGeometry(5.2, 5.2),
+        new THREE.PlaneGeometry(5.4, 5.4),
         new THREE.MeshBasicMaterial({ map: createCenterMedallionTexture(), transparent: true })
       );
       medallion.rotation.x = -Math.PI / 2;
@@ -1336,14 +1457,14 @@
 
       const backdropWall = new THREE.Mesh(
         new THREE.BoxGeometry(6.8, 3.5, 0.28),
-        new THREE.MeshStandardMaterial({ map: createWoodSlatTexture(), roughness: 0.45 })
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35, metalness: 0.3 })
       );
       backdropWall.position.set(0, 1.85, 3.6);
       backdropWall.castShadow = true;
       scene.add(backdropWall);
 
       const logoSign = new THREE.Mesh(
-        new THREE.BoxGeometry(4.5, 1.9, 0.14),
+        new THREE.BoxGeometry(4.8, 1.9, 0.14),
         new THREE.MeshBasicMaterial({ map: createSeiyaLogoTexture(false) })
       );
       logoSign.position.set(0, 2.0, 3.78);
@@ -1351,7 +1472,7 @@
 
       buildWall(4.8, 1.05, 1.05, 0, 0.66, 5.4, wallTrimMat);
       buildWall(5.0, 0.1, 1.2, 0, 1.22, 5.4, new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2 }));
-      const deskGlow = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.08, 0.05), goldEmissive);
+      const deskGlow = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.08, 0.05), cyanEmissive);
       deskGlow.position.set(0, 0.65, 5.95);
       scene.add(deskGlow);
 
@@ -1359,22 +1480,46 @@
         const recChair = createBackrestChair(Math.PI, 0x1e293b, false);
         recChair.position.set(rx, 0.14, 4.45);
         scene.add(recChair);
+
+        // Receptionist monitors, keyboard & visitor logbook
+        const recMon = createMonitorScreen(0.72, 0.44, 'aihub');
+        recMon.position.set(rx, 1.52, 5.25);
+        scene.add(recMon);
+
+        const recKb = new THREE.Mesh(
+          new THREE.BoxGeometry(0.38, 0.02, 0.14),
+          new THREE.MeshStandardMaterial({ color: 0x1e293b })
+        );
+        recKb.position.set(rx, 1.28, 4.95);
+        scene.add(recKb);
       });
+
+      // Lobby brochure stand & bell
+      const brochureStand = new THREE.Mesh(
+        new THREE.BoxGeometry(0.45, 0.35, 0.28),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.3 })
+      );
+      brochureStand.position.set(0, 1.42, 5.45);
+      scene.add(brochureStand);
 
       addPlantPot(-3.8, 0.14, 3.8, 1.1);
       addPlantPot(3.8, 0.14, 3.8, 1.1);
       addPlantPot(-3.8, 0.14, 8.6, 1.0);
       addPlantPot(3.8, 0.14, 8.6, 1.0);
 
+      // EXACT ROOM LABELS AS SPECIFIED IN PROMPT
       const plaques = [
-        { title: 'Ruang Owner', sub: 'Executive • SuperSEIYA', icon: '👑', x: -10.8, y: 3.35, z: -20.1, ry: 0, w: 4.5, h: 1.44 },
-        { title: 'Ruang Rapat', sub: 'Delegasi Maximus & Rapat Tim', icon: '⚡', x: 0, y: 3.85, z: -20.1, ry: 0, w: 4.8, h: 1.48 },
-        { title: 'Ruang Komisaris', sub: 'Rekan Bisnis • Human', icon: '🤝', x: 10.8, y: 3.35, z: -20.1, ry: 0, w: 4.5, h: 1.44 },
-        { title: 'Clipper Studio', sub: 'Edit • Cut • Create', icon: '🎬', x: -10.8, y: 2.35, z: -11.4, ry: 0, w: 4.5, h: 1.44 },
-        { title: 'Desain Konstruksi', sub: 'Draft • Design • Plan', icon: '📐', x: 10.5, y: 2.85, z: -11.4, ry: 0, w: 4.5, h: 1.44 },
-        { title: 'Ruang Istirahat', sub: 'Lounge • Pantry • Biliar', icon: '☕', x: -11.2, y: 2.25, z: -0.3, ry: 0, w: 4.4, h: 1.38 },
-        { title: 'Main Lobby', sub: 'Resepsionis • SEIYA Studio', icon: '🏛️', x: 0, y: 3.15, z: 3.85, ry: 0, w: 4.5, h: 1.44 },
-        { title: 'Studio Video', sub: 'Record • Shoot • Stream', icon: '🎥', x: 10.6, y: 2.25, z: -0.3, ry: 0, w: 4.4, h: 1.38 }
+        { title: 'RUANG OWNER', sub: 'Private Executive Office', icon: '👑', x: -10.8, y: 3.35, z: -20.1, ry: 0, w: 4.5, h: 1.38 },
+        { title: 'RUANG AI HUB', sub: 'AI Infrastructure & Coordination', icon: '🤖', x: 0, y: 3.85, z: -20.1, ry: 0, w: 4.8, h: 1.42 },
+        { title: 'RUANG RAPAT UTAMA', sub: 'Video Business Strategy', icon: '⚡', x: 10.8, y: 3.35, z: -20.1, ry: 0, w: 4.9, h: 1.38 },
+        { title: 'SHORT VIDEO STUDIO', sub: 'TikTok • Shorts • Reels', icon: '📱', x: -10.8, y: 2.35, z: -11.4, ry: 0, w: 4.8, h: 1.36 },
+        { title: 'VIDEO EDITING ROOM', sub: 'Post-Production • Render • Audio', icon: '🎞️', x: 10.5, y: 2.85, z: -11.4, ry: 0, w: 4.8, h: 1.36 },
+        { title: 'MARKETING & DISTRIBUTION', sub: 'YouTube • TikTok • FB • IG', icon: '📈', x: -11.2, y: 2.32, z: -0.3, ry: 0, w: 5.2, h: 1.34 },
+        { title: 'STAFF LOUNGE', sub: 'Sofa • Coffee • Relaxation', icon: '☕', x: -12.2, y: 1.85, z: 9.15, ry: Math.PI, w: 4.2, h: 1.18 },
+        { title: 'MAIN LOBBY', sub: 'SEIYA AI VIDEO BUSINESS', icon: '🏛️', x: 0, y: 3.22, z: 3.85, ry: 0, w: 4.5, h: 1.36 },
+        { title: 'STUDIO VIDEO', sub: 'Main Production & Green Screen', icon: '🎥', x: 10.6, y: 2.32, z: -0.3, ry: 0, w: 4.5, h: 1.34 },
+        { title: 'CREATIVE TEAM', sub: 'Ideas • Script • Storyboard', icon: '✍️', x: 7.4, y: 1.85, z: 9.15, ry: Math.PI, w: 4.1, h: 1.16 },
+        { title: 'GRAPHIC DESIGN', sub: 'Thumbnail & Visual Branding', icon: '🎨', x: 14.3, y: 1.85, z: 9.15, ry: Math.PI, w: 4.1, h: 1.16 }
       ];
       plaques.forEach(p => {
         const mesh = createRoomWallPlaque(p.title, p.sub, p.icon, p.w, p.h);
@@ -1383,12 +1528,7 @@
         scene.add(mesh);
       });
 
-      const hubFloorPlaque = createRoomWallPlaque('AI Hub • Open Space', 'Riset & Analitik AI', '🤖', 3.4, 0.85);
-      hubFloorPlaque.rotation.x = -Math.PI / 2;
-      hubFloorPlaque.position.set(0, 0.22, -6.45);
-      scene.add(hubFloorPlaque);
-
-      // I. RUANG OWNER
+      // A. TOP LEFT: RUANG OWNER (Preserved completely)
       const ownerRug = new THREE.Mesh(
         new THREE.BoxGeometry(6.8, 0.04, 5.2),
         new THREE.MeshStandardMaterial({ color: 0x1a1e29, roughness: 0.85 })
@@ -1397,9 +1537,9 @@
       scene.add(ownerRug);
       buildWall(4.2, 0.82, 1.6, -10.8, 0.56, -16.8, new THREE.MeshStandardMaterial({ color: 0x4a2e1b, roughness: 0.3 }));
       buildWall(4.3, 0.08, 1.7, -10.8, 1.0, -16.8, wallTrimMat);
-      const ownerDeskGold = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.07, 0.05), goldEmissive);
-      ownerDeskGold.position.set(-10.8, 0.55, -15.98);
-      scene.add(ownerDeskGold);
+      const ownerDeskCyan = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.07, 0.05), cyanEmissive);
+      ownerDeskCyan.position.set(-10.8, 0.55, -15.98);
+      scene.add(ownerDeskCyan);
 
       const ownerExecChair = createBackrestChair(Math.PI, 0x111827, true);
       ownerExecChair.position.set(-10.8, 0.14, -17.75);
@@ -1412,10 +1552,54 @@
       buildWall(3.2, 0.52, 0.95, -10.8, 0.42, -13.2, new THREE.MeshStandardMaterial({ color: 0x2a303e, roughness: 0.7 }));
       buildWall(0.55, 2.7, 3.2, -17.0, 1.5, -15.8, new THREE.MeshStandardMaterial({ color: 0x3b2313, roughness: 0.4 }));
       [0.8, 1.45, 2.1].forEach(sy => {
-        const shelfGold = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.05, 3.0), goldEmissive);
-        shelfGold.position.set(-16.98, sy, -15.8);
-        scene.add(shelfGold);
+        const shelfCyan = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.05, 3.0), cyanEmissive);
+        shelfCyan.position.set(-16.98, sy, -15.8);
+        scene.add(shelfCyan);
+
+        // Colorful hardcover books on Owner bookshelves
+        const bookPalette = [0xe5b83b, 0x0284c7, 0xdc2626, 0x10b981, 0x94a3b8];
+        for (let b = 0; b < 7; b++) {
+          const book = new THREE.Mesh(
+            new THREE.BoxGeometry(0.36, 0.34, 0.12),
+            new THREE.MeshStandardMaterial({ color: bookPalette[(b + Math.round(sy * 3)) % bookPalette.length], roughness: 0.6 })
+          );
+          book.position.set(-16.92, sy + 0.2, -16.9 + b * 0.36);
+          scene.add(book);
+        }
       });
+
+      // Executive laptop, gold desk lamp & document folder on Owner desk
+      const ownerLaptopBase = new THREE.Mesh(
+        new THREE.BoxGeometry(0.56, 0.025, 0.38),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.25 })
+      );
+      ownerLaptopBase.position.set(-10.8, 1.05, -16.75);
+      scene.add(ownerLaptopBase);
+      const ownerLaptopScreen = createMonitorScreen(0.54, 0.34, 'aihub');
+      ownerLaptopScreen.position.set(-10.8, 1.22, -16.58);
+      ownerLaptopScreen.rotation.x = -0.22;
+      ownerLaptopScreen.rotation.y = Math.PI;
+      scene.add(ownerLaptopScreen);
+
+      const deskLampBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.14, 0.16, 0.05, 12),
+        new THREE.MeshStandardMaterial({ color: 0xe5b83b, metalness: 0.8, roughness: 0.2 })
+      );
+      deskLampBase.position.set(-12.2, 1.06, -16.6);
+      scene.add(deskLampBase);
+      const deskLampStem = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.02, 0.02, 0.45, 8),
+        new THREE.MeshStandardMaterial({ color: 0xe5b83b, metalness: 0.8 })
+      );
+      deskLampStem.position.set(-12.2, 1.28, -16.6);
+      scene.add(deskLampStem);
+      const deskLampShade = new THREE.Mesh(
+        new THREE.ConeGeometry(0.18, 0.16, 12),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.5 })
+      );
+      deskLampShade.position.set(-12.12, 1.48, -16.6);
+      scene.add(deskLampShade);
+
       const ownerArt1 = createArtFrame(1.4, 1.4, 'gold-abstract');
       ownerArt1.position.set(-14.8, 2.35, -20.1);
       scene.add(ownerArt1);
@@ -1428,225 +1612,344 @@
       );
       coffeeTableOwner.position.set(-10.8, 0.35, -14.4);
       scene.add(coffeeTableOwner);
+      [-11.2, -10.4].forEach(cx => {
+        const cup = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.05, 0.04, 0.09, 10),
+          new THREE.MeshStandardMaterial({ color: 0xf8fafc })
+        );
+        cup.position.set(cx, 0.58, -14.4);
+        scene.add(cup);
+      });
       addPlantPot(-16.2, 0.14, -19.2, 1.1);
       addPlantPot(-6.0, 0.14, -19.2, 0.95);
 
-      // II. RUANG RAPAT
-      buildWall(2.05, 0.78, 5.2, 0, 0.54, -16.1, new THREE.MeshStandardMaterial({ color: 0x131722, roughness: 0.35 }));
-      const confTrim = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.03, 4.8), goldEmissive);
-      confTrim.position.set(0, 0.94, -16.1);
+      // B. TOP CENTER: RUANG AI HUB (Central AI infrastructure & coordination displays)
+      const hubRug = new THREE.Mesh(
+        new THREE.BoxGeometry(6.8, 0.04, 6.4),
+        new THREE.MeshStandardMaterial({ color: 0x0f1c34, roughness: 0.45 })
+      );
+      hubRug.position.set(0, 0.18, -16.0);
+      hubRug.receiveShadow = true;
+      scene.add(hubRug);
+
+      buildWall(3.8, 0.78, 1.1, 0, 0.54, -16.4, new THREE.MeshStandardMaterial({ color: 0x0b1324, roughness: 0.35 }));
+      const hubDeskCyanTrim = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.04, 0.05), cyanEmissive);
+      hubDeskCyanTrim.position.set(0, 0.94, -15.83);
+      scene.add(hubDeskCyanTrim);
+
+      // AI Server / Infrastructure Racks flanking AI Hub screen
+      [-2.35, 2.35].forEach(rx => {
+        const rack = new THREE.Mesh(
+          new THREE.BoxGeometry(0.75, 2.1, 0.65),
+          new THREE.MeshStandardMaterial({ color: 0x090f1d, metalness: 0.65, roughness: 0.25 })
+        );
+        rack.position.set(rx, 1.2, -18.5);
+        rack.castShadow = true;
+        scene.add(rack);
+        [0.7, 1.2, 1.7].forEach(ly => {
+          const led = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.05, 0.68), cyanEmissive);
+          led.position.set(rx, ly, -18.5);
+          scene.add(led);
+        });
+      });
+
+      const standMat = new THREE.MeshStandardMaterial({ color: 0x090b10, metalness: 0.72, roughness: 0.25 });
+      const standBase = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.07, 0.65), standMat);
+      standBase.position.set(0, 0.22, -18.5);
+      standBase.castShadow = true;
+      scene.add(standBase);
+      [-0.65, 0.65].forEach(px => {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 1.55, 12), standMat);
+        post.position.set(px, 1.0, -18.5);
+        post.castShadow = true;
+        scene.add(post);
+      });
+      const hubScreen = createMonitorScreen(3.2, 1.35, 'aihub');
+      hubScreen.position.set(0, 1.75, -18.45);
+      scene.add(hubScreen);
+
+      [-1.0, 1.0].forEach(hx => {
+        const hChair = createBackrestChair(0, 0x1e293b, true);
+        hChair.position.set(hx, 0.14, -15.35);
+        scene.add(hChair);
+
+        // AI Hub desk dual monitors & control deck
+        const hubDeskMon = createMonitorScreen(0.88, 0.48, 'aihub');
+        hubDeskMon.position.set(hx, 1.22, -16.45);
+        scene.add(hubDeskMon);
+
+        const hubDeck = new THREE.Mesh(
+          new THREE.BoxGeometry(0.48, 0.04, 0.24),
+          new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.5 })
+        );
+        hubDeck.position.set(hx, 0.96, -16.05);
+        scene.add(hubDeck);
+      });
+
+      [-3.5, 3.5].forEach(px => {
+        addPlantPot(px, 0.14, -19.2, 0.95);
+      });
+
+      // C. TOP RIGHT: RUANG RAPAT UTAMA (Video business strategy meetings)
+      const meetingRug = new THREE.Mesh(
+        new THREE.BoxGeometry(8.8, 0.04, 6.8),
+        new THREE.MeshStandardMaterial({ color: 0x131c31, roughness: 0.85 })
+      );
+      meetingRug.position.set(10.8, 0.18, -16.0);
+      scene.add(meetingRug);
+
+      buildWall(2.2, 0.78, 5.2, 10.8, 0.54, -16.1, new THREE.MeshStandardMaterial({ color: 0x0b1324, roughness: 0.35 }));
+      const confTrim = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.03, 4.8), cyanEmissive);
+      confTrim.position.set(10.8, 0.94, -16.1);
       scene.add(confTrim);
 
-      const topDirChair = createBackrestChair(Math.PI, 0x7c2d12, true);
-      topDirChair.position.set(0, 0.14, -19.05);
+      const topDirChair = createBackrestChair(Math.PI, 0x0369a1, true);
+      topDirChair.position.set(10.8, 0.14, -19.05);
       scene.add(topDirChair);
 
-      const botDirChair = createBackrestChair(0, 0x7c2d12, true);
-      botDirChair.position.set(0, 0.14, -13.15);
+      const botDirChair = createBackrestChair(0, 0x0369a1, true);
+      botDirChair.position.set(10.8, 0.14, -13.15);
       scene.add(botDirChair);
 
       [-17.7, -16.9, -16.1, -15.3, -14.5].forEach(cz => {
         const leftMeetChair = createBackrestChair(-Math.PI / 2, 0x1e293b, false);
-        leftMeetChair.position.set(-1.45, 0.14, cz);
+        leftMeetChair.position.set(9.35, 0.14, cz);
         scene.add(leftMeetChair);
         const rightMeetChair = createBackrestChair(Math.PI / 2, 0x1e293b, false);
-        rightMeetChair.position.set(1.45, 0.14, cz);
+        rightMeetChair.position.set(12.25, 0.14, cz);
         scene.add(rightMeetChair);
+
+        // Conference table notebooks & water bottles at each seat
+        [10.1, 11.5].forEach(nx => {
+          const pad = new THREE.Mesh(
+            new THREE.BoxGeometry(0.28, 0.02, 0.36),
+            new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 })
+          );
+          pad.position.set(nx, 0.95, cz);
+          scene.add(pad);
+
+          const bottle = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.035, 0.035, 0.18, 8),
+            new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75 })
+          );
+          bottle.position.set(nx + (nx < 10.8 ? 0.22 : -0.22), 1.03, cz + 0.14);
+          scene.add(bottle);
+        });
       });
+
+      // Center conference table tablet/speakerphone hub
+      const confSpeaker = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22, 0.26, 0.08, 14),
+        new THREE.MeshStandardMaterial({ color: 0x090f1d, metalness: 0.7 })
+      );
+      confSpeaker.position.set(10.8, 0.98, -16.1);
+      scene.add(confSpeaker);
+      const confSpeakerRing = new THREE.Mesh(
+        new THREE.TorusGeometry(0.18, 0.015, 8, 20),
+        cyanEmissive
+      );
+      confSpeakerRing.rotation.x = Math.PI / 2;
+      confSpeakerRing.position.set(10.8, 1.025, -16.1);
+      scene.add(confSpeakerRing);
 
       [-18.6, -17.45, -16.3, -15.15, -14.0].forEach(wz => {
         const leftWallChair = createBackrestChair(-Math.PI / 2, 0x334155, false);
-        leftWallChair.position.set(-3.92, 0.14, wz);
+        leftWallChair.position.set(6.7, 0.14, wz);
         scene.add(leftWallChair);
 
         const rightWallChair = createBackrestChair(Math.PI / 2, 0x334155, false);
-        rightWallChair.position.set(3.92, 0.14, wz);
+        rightWallChair.position.set(14.9, 0.14, wz);
         scene.add(rightWallChair);
       });
 
-      const meetingScreen = createMonitorScreen(4.2, 1.55, 'cad');
-      meetingScreen.position.set(0, 2.0, -20.1);
+      const meetingScreen = createMonitorScreen(4.0, 1.45, 'marketing');
+      meetingScreen.position.set(10.8, 1.95, -20.1);
       scene.add(meetingScreen);
 
-      buildWall(2.8, 0.76, 0.85, 0, 0.54, -8.8, new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35 }));
-      const hubDeskGoldTrim = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.05, 0.04), goldEmissive);
-      hubDeskGoldTrim.position.set(0, 0.62, -8.36);
-      scene.add(hubDeskGoldTrim);
-
-      const standMat = new THREE.MeshStandardMaterial({ color: 0x090b10, metalness: 0.72, roughness: 0.25 });
-      const standBase = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.07, 0.65), standMat);
-      standBase.position.set(0, 0.22, -9.65);
-      standBase.castShadow = true;
-      scene.add(standBase);
-      const standGoldAccent = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.025, 0.52), goldEmissive);
-      standGoldAccent.position.set(0, 0.26, -9.65);
-      scene.add(standGoldAccent);
-      [-0.48, 0.48].forEach(px => {
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 1.45, 12), standMat);
-        post.position.set(px, 0.96, -9.65);
-        post.castShadow = true;
-        scene.add(post);
-      });
-      const hubScreen = createMonitorScreen(2.2, 0.88, 'cad');
-      hubScreen.position.set(0, 1.56, -9.62);
-      scene.add(hubScreen);
-
-      [-0.9, 0.9].forEach(hx => {
-        const hChair = createBackrestChair(0, 0x1e293b, false);
-        hChair.position.set(hx, 0.14, -7.4);
-        scene.add(hChair);
-      });
-
-      // III. RUANG REKAN BISNIS / KOMISARIS
-      const commRug = new THREE.Mesh(
-        new THREE.BoxGeometry(7.2, 0.04, 5.4),
-        new THREE.MeshStandardMaterial({ color: 0x222938, roughness: 0.85 })
-      );
-      commRug.position.set(10.8, 0.18, -15.8);
-      scene.add(commRug);
-      buildWall(4.8, 0.8, 2.0, 10.8, 0.55, -16.2, new THREE.MeshStandardMaterial({ color: 0x3b2313, roughness: 0.35 }));
-      [9.2, 10.8, 12.4].forEach(kx => {
-        const topCommChair = createBackrestChair(Math.PI, 0x1e293b, true);
-        topCommChair.position.set(kx, 0.14, -17.6);
-        scene.add(topCommChair);
-        const botCommChair = createBackrestChair(0, 0x1e293b, false);
-        botCommChair.position.set(kx, 0.14, -14.8);
-        scene.add(botCommChair);
-      });
-      buildWall(3.0, 0.52, 0.95, 15.2, 0.42, -16.0, new THREE.MeshStandardMaterial({ color: 0x3b4252, roughness: 0.75 }));
-      const commArt1 = createArtFrame(1.4, 1.4, 'gold-abstract');
-      commArt1.position.set(6.8, 2.35, -20.1);
-      scene.add(commArt1);
-      const commArt2 = createArtFrame(1.4, 1.4, 'gold-abstract');
-      commArt2.position.set(14.8, 2.35, -20.1);
-      scene.add(commArt2);
-      buildWall(3.2, 0.85, 0.55, 10.8, 0.58, -19.8, new THREE.MeshStandardMaterial({ color: 0x131722, roughness: 0.35 }));
       addPlantPot(16.2, 0.14, -19.2, 1.1);
       addPlantPot(6.0, 0.14, -19.2, 0.95);
 
-      // IV. CLIPPER STUDIO
+      // D. MIDDLE LEFT: SHORT VIDEO STUDIO (TikTok, YouTube Shorts, Instagram Reels)
       addWorkstation(-12.8, -8.5, 0, 'clipper', true);
       addWorkstation(-8.2, -8.5, 0, 'clipper', true);
       addWorkstation(-10.5, -4.6, Math.PI, 'clipper', false);
-      const clipWallScreen1 = createMonitorScreen(1.8, 1.1, 'clipper');
-      clipWallScreen1.position.set(-17.3, 1.9, -7.8);
-      clipWallScreen1.rotation.y = Math.PI / 2;
-      scene.add(clipWallScreen1);
+
+      // Vertical Short-Form Green Screen & Ring Light Rig
+      const shortGs = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.3, 2.6), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+      shortGs.position.set(-17.25, 1.32, -8.2);
+      scene.add(shortGs);
+
       const clipWallScreen2 = createMonitorScreen(1.8, 1.1, 'clipper');
-      clipWallScreen2.position.set(-17.3, 1.9, -5.0);
+      clipWallScreen2.position.set(-17.3, 1.9, -4.8);
       clipWallScreen2.rotation.y = Math.PI / 2;
       scene.add(clipWallScreen2);
+
+      // Vertical smartphone/camera tripod & ring light
       const ringPole = new THREE.Mesh(
         new THREE.CylinderGeometry(0.04, 0.04, 1.9, 8),
         new THREE.MeshStandardMaterial({ color: 0x090b10 })
       );
-      ringPole.position.set(-15.5, 1.05, -9.8);
+      ringPole.position.set(-15.3, 1.05, -8.2);
       scene.add(ringPole);
       const ringLight = new THREE.Mesh(
         new THREE.TorusGeometry(0.32, 0.045, 10, 24),
-        new THREE.MeshBasicMaterial({ color: 0xfef08a })
+        new THREE.MeshBasicMaterial({ color: 0x00e5ff })
       );
-      ringLight.position.set(-15.5, 2.05, -9.8);
-      ringLight.rotation.y = 0.5;
+      ringLight.position.set(-15.3, 2.05, -8.2);
+      ringLight.rotation.y = Math.PI / 2;
       scene.add(ringLight);
+      const phoneRig = new THREE.Mesh(
+        new THREE.BoxGeometry(0.06, 0.22, 0.12),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7 })
+      );
+      phoneRig.position.set(-15.3, 2.05, -8.2);
+      scene.add(phoneRig);
+
+      // Podcast / Voiceover Mic Stand with boom arm & pop filter
+      const micStand = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.025, 0.14, 1.25, 8),
+        new THREE.MeshStandardMaterial({ color: 0x090b10 })
+      );
+      micStand.position.set(-15.6, 0.78, -6.4);
+      scene.add(micStand);
+      const micCapsule = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.045, 0.045, 0.18, 10),
+        new THREE.MeshStandardMaterial({ color: 0x00e5ff, metalness: 0.8 })
+      );
+      micCapsule.position.set(-15.48, 1.44, -6.4);
+      micCapsule.rotation.z = -0.5;
+      scene.add(micCapsule);
       addPlantPot(-16.2, 0.14, -10.5, 0.95);
 
-      // V. DESAIN KONSTRUKSI
-      addWorkstation(8.2, -8.5, 0, 'cad', true);
-      addWorkstation(12.8, -8.5, 0, 'cad', true);
-      addWorkstation(10.5, -4.6, Math.PI, 'cad', false);
-      const cadWallScreen = createMonitorScreen(3.4, 1.5, 'cad');
+      // E. MIDDLE RIGHT: VIDEO EDITING ROOM (Multi-monitor post-production, rendering & audio)
+      addWorkstation(8.2, -8.5, 0, 'editing', true);
+      addWorkstation(12.8, -8.5, 0, 'editing', true);
+      addWorkstation(10.5, -4.6, Math.PI, 'editing', false);
+      const cadWallScreen = createMonitorScreen(3.4, 1.5, 'editing');
       cadWallScreen.position.set(10.5, 1.75, -11.35);
       scene.add(cadWallScreen);
-      const cadArt1 = createArtFrame(1.4, 1.1, 'blueprint');
-      cadArt1.position.set(17.3, 1.95, -8.2);
-      cadArt1.rotation.y = -Math.PI / 2;
-      scene.add(cadArt1);
-      const cadArt2 = createArtFrame(1.4, 1.1, 'blueprint');
-      cadArt2.position.set(17.3, 1.95, -5.6);
-      cadArt2.rotation.y = -Math.PI / 2;
-      scene.add(cadArt2);
-      buildWall(2.4, 0.72, 1.3, 14.8, 0.5, -4.4, new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 }));
-      const tower1 = new THREE.Mesh(
-        new THREE.BoxGeometry(0.45, 1.15, 0.45),
-        new THREE.MeshStandardMaterial({ color: 0xe5b83b, metalness: 0.4, roughness: 0.3 })
+      const editArt1 = createArtFrame(1.4, 1.1, 'blueprint');
+      editArt1.position.set(17.3, 1.95, -8.2);
+      editArt1.rotation.y = -Math.PI / 2;
+      scene.add(editArt1);
+      const editArt2 = createArtFrame(1.4, 1.1, 'blueprint');
+      editArt2.position.set(17.3, 1.95, -5.6);
+      editArt2.rotation.y = -Math.PI / 2;
+      scene.add(editArt2);
+      // Render Farm & Audio Mastering Console
+      buildWall(2.4, 0.72, 1.3, 14.8, 0.5, -4.4, new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 }));
+      const audioMixer = new THREE.Mesh(
+        new THREE.BoxGeometry(0.75, 0.08, 0.52),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3 })
       );
-      tower1.position.set(14.3, 1.42, -4.4);
-      scene.add(tower1);
-      const tower2 = new THREE.Mesh(
-        new THREE.BoxGeometry(0.42, 0.85, 0.42),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.3, roughness: 0.3 })
+      audioMixer.position.set(14.8, 0.9, -4.4);
+      scene.add(audioMixer);
+      [-14.55, -15.05].forEach((mz, idx) => {
+        const spk = new THREE.Mesh(
+          new THREE.BoxGeometry(0.24, 0.34, 0.22),
+          new THREE.MeshStandardMaterial({ color: 0x090b10 })
+        );
+        spk.position.set(14.35 + idx * 0.9, 1.04, -4.75);
+        scene.add(spk);
+      });
+      const renderNode1 = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 1.15, 0.55),
+        new THREE.MeshStandardMaterial({ color: 0x0284c7, metalness: 0.5, roughness: 0.25 })
       );
-      tower2.position.set(14.9, 1.27, -4.3);
-      scene.add(tower2);
+      renderNode1.position.set(14.3, 1.42, -4.4);
+      scene.add(renderNode1);
+      const renderNode2 = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.95, 0.55),
+        new THREE.MeshStandardMaterial({ color: 0x00e5ff, metalness: 0.4, roughness: 0.25 })
+      );
+      renderNode2.position.set(15.1, 1.32, -4.3);
+      scene.add(renderNode2);
       addPlantPot(16.2, 0.14, -10.5, 0.95);
 
-      // VI. RUANG ISTIRAHAT
+      // G & H. BOTTOM LEFT: MARKETING & DISTRIBUTION + STAFF LOUNGE
       const rug = new THREE.Mesh(
-        new THREE.BoxGeometry(6.8, 0.04, 5.2),
-        new THREE.MeshStandardMaterial({ color: 0x3b4252, roughness: 0.9 })
+        new THREE.BoxGeometry(6.8, 0.04, 4.4),
+        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
       );
-      rug.position.set(-12.2, 0.18, 5.4);
+      rug.position.set(-12.2, 0.18, 5.8);
       scene.add(rug);
 
-      const sofaMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.75 });
-      buildWall(3.2, 0.55, 1.0, -12.2, 0.44, 3.6, sofaMat);
-      buildWall(3.2, 0.45, 0.25, -12.2, 0.92, 3.22, sofaMat);
-      buildWall(1.0, 0.55, 2.4, -14.2, 0.44, 5.2, sofaMat);
-      buildWall(0.25, 0.45, 2.4, -14.58, 0.92, 5.2, sofaMat);
-      buildWall(2.0, 0.38, 1.0, -12.2, 0.35, 5.4, new THREE.MeshStandardMaterial({ color: 0x131722, roughness: 0.3 }));
+      // H. STAFF LOUNGE (Sofa, Coffee Table, Relaxation Area)
+      const sofaMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 });
+      buildWall(3.2, 0.55, 1.0, -12.2, 0.44, 4.2, sofaMat);
+      buildWall(3.2, 0.45, 0.25, -12.2, 0.92, 3.82, sofaMat);
+      buildWall(1.0, 0.55, 2.4, -14.2, 0.44, 5.6, sofaMat);
+      buildWall(0.25, 0.45, 2.4, -14.58, 0.92, 5.6, sofaMat);
+      buildWall(2.0, 0.38, 1.0, -12.2, 0.35, 5.8, new THREE.MeshStandardMaterial({ color: 0x0b1324, roughness: 0.3 }));
 
-      const billiardBase = new THREE.Mesh(
-        new THREE.BoxGeometry(1.75, 0.78, 3.1),
-        new THREE.MeshStandardMaterial({ color: 0x3f2312, roughness: 0.4 })
-      );
-      billiardBase.position.set(-7.2, 0.54, 5.4);
-      billiardBase.castShadow = true;
-      scene.add(billiardBase);
-      const billiardFelt = new THREE.Mesh(
-        new THREE.BoxGeometry(1.48, 0.06, 2.82),
-        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65 })
-      );
-      billiardFelt.position.set(-7.2, 0.95, 5.4);
-      scene.add(billiardFelt);
-
-      buildWall(6.2, 0.92, 0.95, -11.4, 0.6, 0.85, new THREE.MeshStandardMaterial({ color: 0x7c4d2b, roughness: 0.45 }));
-      const miniBarCounter = new THREE.Mesh(
-        new THREE.BoxGeometry(0.85, 0.95, 2.6),
-        new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35 })
-      );
-      miniBarCounter.position.set(-16.2, 0.61, 4.4);
-      scene.add(miniBarCounter);
-      [-12.6, -11.2, -9.8].forEach(px => {
-        const pChair = createBackrestChair(0, 0x334155, false);
-        pChair.position.set(px, 0.14, 1.55);
-        scene.add(pChair);
+      // Throw pillows on Staff Lounge sofa & coffee tray + espresso machine
+      [-13.0, -11.4].forEach((px, i) => {
+        const pillow = new THREE.Mesh(
+          new THREE.BoxGeometry(0.42, 0.32, 0.18),
+          new THREE.MeshStandardMaterial({ color: i === 0 ? 0x0284c7 : 0xe5b83b, roughness: 0.8 })
+        );
+        pillow.position.set(px, 0.84, 4.05);
+        pillow.rotation.z = i === 0 ? 0.15 : -0.15;
+        scene.add(pillow);
       });
-      const coffeeMachine = new THREE.Mesh(
-        new THREE.BoxGeometry(0.65, 0.58, 0.5),
-        new THREE.MeshStandardMaterial({ color: 0x090b10, metalness: 0.7, roughness: 0.2 })
+      const loungeTray = new THREE.Mesh(
+        new THREE.BoxGeometry(0.7, 0.04, 0.44),
+        new THREE.MeshStandardMaterial({ color: 0x7c4d2b, roughness: 0.4 })
       );
-      coffeeMachine.position.set(-13.2, 1.35, 0.85);
-      scene.add(coffeeMachine);
-      const loungeTv = createMonitorScreen(2.1, 1.1, 'video');
-      loungeTv.position.set(-10.2, 1.95, 0.25);
-      scene.add(loungeTv);
-      addPlantPot(-16.2, 0.14, 1.2, 0.95);
+      loungeTray.position.set(-12.2, 0.56, 5.8);
+      scene.add(loungeTray);
+      const coffeeMaker = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.45, 0.36),
+        new THREE.MeshStandardMaterial({ color: 0x090d16, metalness: 0.65, roughness: 0.25 })
+      );
+      coffeeMaker.position.set(-13.8, 1.28, 0.85);
+      scene.add(coffeeMaker);
+      const coffeeLed = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 0.38), cyanEmissive);
+      coffeeLed.position.set(-13.8, 1.38, 0.85);
+      scene.add(coffeeLed);
 
-      // VII. STUDIO VIDEO
+      // G. BOTTOM LEFT: MARKETING & DISTRIBUTION (YouTube, TikTok, Facebook, Instagram analytics)
+      addWorkstation(-7.6, 2.2, 0, 'marketing', true);
+      const mktWallScreen = createMonitorScreen(2.8, 1.35, 'marketing');
+      mktWallScreen.position.set(-11.2, 1.75, -0.32);
+      scene.add(mktWallScreen);
+
+      // J. BOTTOM RIGHT: STUDIO VIDEO (Main video production studio, green screen, lighting)
       const gsMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
-      const gsBack = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.8, 0.15), gsMat);
-      gsBack.position.set(10.5, 1.55, 0.65);
+      const gsBack = new THREE.Mesh(new THREE.BoxGeometry(6.8, 2.5, 0.14), gsMat);
+      gsBack.position.set(10.5, 1.42, 0.55);
       scene.add(gsBack);
-      const gsFloor = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.04, 3.2), gsMat);
-      gsFloor.position.set(10.5, 0.19, 2.15);
+      const gsFloor = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.04, 3.0), gsMat);
+      gsFloor.position.set(10.5, 0.19, 2.05);
       scene.add(gsFloor);
 
-      buildWall(3.2, 0.78, 1.1, 10.5, 0.54, 3.3, new THREE.MeshStandardMaterial({ color: 0x7c4d2b, roughness: 0.4 }));
+      // Studio podcast/recording table & boom microphones
+      buildWall(3.2, 0.78, 1.1, 10.5, 0.54, 3.2, new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 }));
+      const clapperboard = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.26, 0.04),
+        new THREE.MeshStandardMaterial({ color: 0x090b10 })
+      );
+      clapperboard.position.set(10.5, 1.06, 3.25);
+      clapperboard.rotation.x = -0.35;
+      scene.add(clapperboard);
+      const clapperTop = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.05, 0.045),
+        new THREE.MeshBasicMaterial({ color: 0xffffff })
+      );
+      clapperTop.position.set(10.5, 1.21, 3.2);
+      clapperTop.rotation.z = 0.18;
+      scene.add(clapperTop);
+
       [9.6, 11.6].forEach(cx => {
         const studioChair = createBackrestChair(0, 0x1e293b, false);
-        studioChair.position.set(cx, 0.14, 4.15);
+        studioChair.position.set(cx, 0.14, 4.05);
         scene.add(studioChair);
+        const tableMic = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.03, 0.08, 0.36, 8),
+          new THREE.MeshStandardMaterial({ color: 0x00e5ff, metalness: 0.6 })
+        );
+        tableMic.position.set(cx, 1.1, 3.2);
+        scene.add(tableMic);
       });
 
       [6.4, 14.6].forEach(sx => {
@@ -1664,23 +1967,208 @@
         box.rotation.y = sx < 10 ? 0.5 : -0.5;
         scene.add(box);
       });
+
+      // K. BOTTOM RIGHT INNER AREA: CREATIVE TEAM (Content ideas, scriptwriting, storyboarding)
       const camTripod = new THREE.Mesh(
         new THREE.CylinderGeometry(0.05, 0.25, 1.55, 8),
         new THREE.MeshStandardMaterial({ color: 0x090b10 })
       );
-      camTripod.position.set(8.2, 0.9, 6.1);
+      camTripod.position.set(8.2, 0.9, 5.4);
       scene.add(camTripod);
       const cinemaCam = new THREE.Mesh(
         new THREE.BoxGeometry(0.38, 0.34, 0.68),
         new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6 })
       );
-      cinemaCam.position.set(8.2, 1.75, 6.1);
+      cinemaCam.position.set(8.2, 1.75, 5.4);
       scene.add(cinemaCam);
-      const gaiusStudioChair = createBackrestChair(0, 0xea580c, false);
-      gaiusStudioChair.position.set(8.2, 0.14, 6.95);
+      const creativeDesk = new THREE.Mesh(
+        new THREE.BoxGeometry(2.1, 0.08, 0.95),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.35 })
+      );
+      creativeDesk.position.set(8.2, 0.88, 6.2);
+      scene.add(creativeDesk);
+      const creativeScreen = createMonitorScreen(1.05, 0.56, 'aihub');
+      creativeScreen.position.set(8.2, 1.28, 6.0);
+      creativeScreen.rotation.y = Math.PI;
+      scene.add(creativeScreen);
+      const gaiusStudioChair = createBackrestChair(0, 0x0284c7, false);
+      gaiusStudioChair.position.set(8.2, 0.14, 7.05);
       scene.add(gaiusStudioChair);
-      addWorkstation(14.6, 5.4, -Math.PI / 2, 'video', false);
+
+      // Creative Team storyboard easel & script binders
+      const storyboardEasel = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, 0.85, 0.08),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 })
+      );
+      storyboardEasel.position.set(6.5, 1.25, 6.2);
+      storyboardEasel.rotation.y = 0.45;
+      scene.add(storyboardEasel);
+      const storyboardSheet = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.96, 0.72),
+        new THREE.MeshBasicMaterial({ map: createScreenTexture('clipper') })
+      );
+      storyboardSheet.position.set(6.52, 1.25, 6.25);
+      storyboardSheet.rotation.y = 0.45;
+      scene.add(storyboardSheet);
+
+      // L. BOTTOM RIGHT OUTER AREA: GRAPHIC DESIGN (Thumbnail design, graphic production, visual branding)
+      addWorkstation(14.6, 5.4, -Math.PI / 2, 'graphic', true);
+      const graphicRack = new THREE.Mesh(
+        new THREE.BoxGeometry(0.8, 1.4, 1.8),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 })
+      );
+      graphicRack.position.set(16.6, 0.84, 5.4);
+      scene.add(graphicRack);
+      const graphicBanner = createArtFrame(1.4, 1.0, 'blueprint');
+      graphicBanner.position.set(17.3, 2.05, 5.4);
+      graphicBanner.rotation.y = -Math.PI / 2;
+      scene.add(graphicBanner);
       addPlantPot(6.0, 0.14, 8.2, 0.95);
+
+      // =====================================================================
+      // LINGKUNGAN LUAR BANGUNAN: RUMPUT BERTEKSTUR, TAMAN, LAMPU & GEDUNG SEKITAR
+      // =====================================================================
+      const grassCanvas = document.createElement('canvas');
+      grassCanvas.width = 256;
+      grassCanvas.height = 256;
+      const gCtx = grassCanvas.getContext('2d');
+      gCtx.fillStyle = '#1f4d2c';
+      gCtx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 1800; i++) {
+        const gx = Math.random() * 256;
+        const gy = Math.random() * 256;
+        gCtx.fillStyle = i % 3 === 0 ? '#2b6b3c' : i % 3 === 1 ? '#183d22' : '#377e48';
+        gCtx.fillRect(gx, gy, 2, 4);
+      }
+      const grassTex = new THREE.CanvasTexture(grassCanvas);
+      grassTex.wrapS = THREE.RepeatWrapping;
+      grassTex.wrapT = THREE.RepeatWrapping;
+      grassTex.repeat.set(36, 36);
+      grassTex.encoding = THREE.sRGBEncoding;
+      ground.material = new THREE.MeshStandardMaterial({ map: grassTex, roughness: 0.92 });
+
+      // Trotoar & Jalur Masuk Utama
+      const walkway = new THREE.Mesh(
+        new THREE.BoxGeometry(7.2, 0.08, 7.6),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.65 })
+      );
+      walkway.position.set(0, 0.02, 11.8);
+      walkway.receiveShadow = true;
+      scene.add(walkway);
+
+      const curbFront = new THREE.Mesh(
+        new THREE.BoxGeometry(190, 0.14, 0.45),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.7 })
+      );
+      curbFront.position.set(0, 0.05, 11.4);
+      scene.add(curbFront);
+
+      // Rumpun Rumput & Taman Hias di Sekeliling Kantor
+      function addGrassClump(x, z, scale = 1) {
+        const clump = new THREE.Group();
+        const bladeColors = [0x22c55e, 0x16a34a, 0x4ade80];
+        for (let b = 0; b < 5; b++) {
+          const blade = new THREE.Mesh(
+            new THREE.ConeGeometry(0.16 * scale, 0.45 * scale, 5),
+            new THREE.MeshStandardMaterial({ color: bladeColors[b % bladeColors.length], roughness: 0.8 })
+          );
+          const ang = (b / 5) * Math.PI * 2;
+          blade.position.set(Math.cos(ang) * 0.16 * scale, 0.2 * scale, Math.sin(ang) * 0.16 * scale);
+          blade.rotation.z = Math.cos(ang) * 0.22;
+          blade.rotation.x = Math.sin(ang) * 0.22;
+          clump.add(blade);
+        }
+        clump.position.set(x, 0, z);
+        scene.add(clump);
+      }
+
+      for (let gx = -26; gx <= 26; gx += 2.6) {
+        if (Math.abs(gx) > 4.2) {
+          addGrassClump(gx, 10.6, 0.9 + (Math.abs(gx) % 3) * 0.15);
+        }
+        addGrassClump(gx, -21.6, 1.0);
+      }
+      for (let gz = -20; gz <= 10; gz += 2.8) {
+        addGrassClump(-19.2, gz, 0.95);
+        addGrassClump(19.2, gz, 0.95);
+      }
+
+      // Lampu Taman / Jalan Minimalis
+      function addStreetLamp(x, z) {
+        const lamp = new THREE.Group();
+        const pole = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.07, 0.11, 3.6, 10),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.7, roughness: 0.3 })
+        );
+        pole.position.y = 1.8;
+        pole.castShadow = true;
+        lamp.add(pole);
+
+        const head = new THREE.Mesh(
+          new THREE.BoxGeometry(0.55, 0.12, 0.26),
+          new THREE.MeshBasicMaterial({ color: 0x00e5ff })
+        );
+        head.position.set(0, 3.62, 0);
+        lamp.add(head);
+
+        lamp.position.set(x, 0, z);
+        scene.add(lamp);
+      }
+      [[-5.2, 11.2], [5.2, 11.2], [-15.5, 11.2], [15.5, 11.2], [-19.6, -5.5], [19.6, -5.5]].forEach(([lx, lz]) => {
+        addStreetLamp(lx, lz);
+      });
+
+      // Bangunan & Gedung Perkantoran Modern di Sekitar Area Luar
+      function addSurroundingBuilding(x, z, w, h, d, bodyColor, accentColor) {
+        const bGroup = new THREE.Group();
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, d),
+          new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.45, metalness: 0.25 })
+        );
+        body.position.y = h / 2;
+        body.castShadow = true;
+        body.receiveShadow = true;
+        bGroup.add(body);
+
+        const roofTrim = new THREE.Mesh(
+          new THREE.BoxGeometry(w + 0.3, 0.28, d + 0.3),
+          new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.3, metalness: 0.6 })
+        );
+        roofTrim.position.y = h + 0.1;
+        bGroup.add(roofTrim);
+
+        const glowStrip = new THREE.Mesh(
+          new THREE.BoxGeometry(w + 0.34, 0.1, d + 0.34),
+          new THREE.MeshBasicMaterial({ color: accentColor })
+        );
+        glowStrip.position.y = h - 0.15;
+        bGroup.add(glowStrip);
+
+        const floors = Math.max(2, Math.floor(h / 2.6));
+        const winMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 });
+        for (let f = 1; f < floors; f++) {
+          const wy = f * 2.4;
+          const frontWin = new THREE.Mesh(new THREE.BoxGeometry(w * 0.78, 0.65, d + 0.08), winMat);
+          frontWin.position.y = wy;
+          bGroup.add(frontWin);
+
+          const sideWin = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.65, d * 0.78), winMat);
+          sideWin.position.y = wy;
+          bGroup.add(sideWin);
+        }
+
+        bGroup.position.set(x, 0, z);
+        scene.add(bGroup);
+      }
+
+      // Gedung sekitar di sisi kiri, kanan, dan belakang kantor
+      addSurroundingBuilding(-31, -14, 11, 16, 12, 0x1e293b, 0x00e5ff);
+      addSurroundingBuilding(-32, 3, 10, 12, 11, 0x263349, 0x38bdf8);
+      addSurroundingBuilding(31, -14, 11, 18, 12, 0x1e293b, 0x00e5ff);
+      addSurroundingBuilding(32, 3, 10, 13, 11, 0x263349, 0x38bdf8);
+      addSurroundingBuilding(-16, -34, 13, 15, 9, 0x172033, 0x0284c7);
+      addSurroundingBuilding(0, -36, 14, 21, 10, 0x0f172a, 0x00e5ff);
+      addSurroundingBuilding(16, -34, 13, 14, 9, 0x172033, 0x38bdf8);
 
       [
         [-21.5, -18], [-22.0, -9], [-21.5, 0], [-22.0, 9],
@@ -1694,15 +2182,14 @@
     // 5. DATA: ROOMS, OWNER (SuperSEIYA) & 13 ROMAN AI AGENTS + LOUNGE SEATS
     // =========================================================================
     const ROOM_SPECS = [
-      { id: 'owner-room', name: 'Ruang Owner', sub: 'Executive • SuperSEIYA', icon: '👑', camPos: new THREE.Vector3(-10.8, 12.5, -6.5), camTarget: new THREE.Vector3(-10.8, 0.8, -16.0), desc: 'Ruang kerja SuperSEIYA yang selalu duduk memantau kantor, memanggil Maximus, dan memerintahkan seluruh agen.' },
-      { id: 'meeting-room', name: 'Ruang Rapat', sub: 'Delegasi Maximus & Rapat Tim', icon: '⚡', camPos: new THREE.Vector3(0, 13.5, -5.5), camTarget: new THREE.Vector3(0, 0.8, -16.0), desc: 'Ruang rapat utama di baris belakang tengah tempat Maximus mengoordinasikan perintah SuperSEIYA bersama agen bidang terkait.' },
-      { id: 'ai-hub', name: 'Zona Open Space AI Hub', sub: 'Open Space • Depan Ruang Rapat', icon: '🤖', camPos: new THREE.Vector3(0, 11.5, 0.5), camTarget: new THREE.Vector3(0, 0.8, -8.1), desc: 'Zona open space AI Hub tanpa dinding pembatas dengan meja konsol, layar monitor berpenyangga berdiri, dan akses lintas koridor terbuka.' },
-      { id: 'commissioner-room', name: 'Ruang Komisaris', sub: 'Rekan Bisnis • Human', icon: '🤝', camPos: new THREE.Vector3(10.8, 12.5, -6.5), camTarget: new THREE.Vector3(10.8, 0.8, -16.0), desc: 'Ruang khusus Komisaris & Rekan Bisnis (Human). Karakter hanya muncul setelah login berhasil.' },
-      { id: 'clipper', name: 'Clipper Studio', sub: 'Edit • Cut • Create', icon: '🎬', camPos: new THREE.Vector3(-10.5, 12.5, 3.5), camTarget: new THREE.Vector3(-10.5, 0.8, -6.5), desc: 'Studio produksi klip pendek & YouTube: riset hook, analisis video, pemotongan klip, caption & QC.' },
-      { id: 'construction', name: 'Desain Konstruksi', sub: 'Draft • Design • Plan', icon: '📐', camPos: new THREE.Vector3(10.5, 12.5, 3.5), camTarget: new THREE.Vector3(10.5, 0.8, -6.5), desc: 'Studio konstruksi, arsitektur, struktur, MEP, BIM, serta estimasi RAB & BOQ.' },
-      { id: 'lobby', name: 'Main Lobby & Resepsionis', sub: 'Resepsionis • SEIYA Studio', icon: '🏛️', camPos: new THREE.Vector3(0, 14.5, 17.5), camTarget: new THREE.Vector3(0, 1.0, 4.5), desc: 'Area resepsionis sejajar dengan Ruang Istirahat & Studio Video, dengan backdrop logo menghadap pintu masuk.' },
-      { id: 'lounge', name: 'Ruang Istirahat', sub: 'Lounge • Pantry • Biliar', icon: '☕', camPos: new THREE.Vector3(-10.5, 12.5, 14.5), camTarget: new THREE.Vector3(-10.5, 0.8, 4.8), desc: 'Area rekreasi & relaksasi dilengkapi sofa, meja kopi, pantri, mesin kopi, TV, dan meja biliar.' },
-      { id: 'video', name: 'Studio Video', sub: 'Record • Shoot • Stream', icon: '🎥', camPos: new THREE.Vector3(10.5, 12.5, 14.5), camTarget: new THREE.Vector3(10.5, 0.8, 4.8), desc: 'Studio produksi video lengkap dengan green screen, kamera tripod, lighting softbox, recording, editing & podcast.' }
+      { id: 'owner-room', name: 'RUANG OWNER', sub: 'Private Executive Office • SuperSEIYA', icon: '👑', camPos: new THREE.Vector3(-10.8, 12.5, -6.5), camTarget: new THREE.Vector3(-10.8, 0.8, -16.0), desc: 'Ruang kerja privat Owner SuperSEIYA lengkap dengan meja eksekutif, kursi pimpinan, rak buku, dan ruang pantau studio.' },
+      { id: 'ai-hub', name: 'RUANG AI HUB', sub: 'Central AI Infrastructure & Coordination', icon: '🤖', camPos: new THREE.Vector3(0, 13.5, -5.5), camTarget: new THREE.Vector3(0, 0.8, -16.0), desc: 'Pusat infrastruktur AI, monitor koordinasi agen, monitoring otomasi, dan sistem komunikasi AI Manager.' },
+      { id: 'meeting-room', name: 'RUANG RAPAT UTAMA', sub: 'Video Business Strategy Meetings', icon: '⚡', camPos: new THREE.Vector3(10.8, 13.5, -5.5), camTarget: new THREE.Vector3(10.8, 0.8, -16.0), desc: 'Ruang rapat strategi bisnis video dengan meja konferensi besar, kursi rapat, dan layar presentasi digital.' },
+      { id: 'clipper', name: 'SHORT VIDEO STUDIO', sub: 'TikTok • YouTube Shorts • Instagram Reels', icon: '📱', camPos: new THREE.Vector3(-10.5, 12.5, 3.5), camTarget: new THREE.Vector3(-10.5, 0.8, -6.5), desc: 'Studio produksi video pendek TikTok, YouTube Shorts, dan Instagram Reels dengan kamera, lighting, mikrofon, green screen, dan monitor editing.' },
+      { id: 'construction', name: 'VIDEO EDITING ROOM', sub: 'Post-Production • Rendering • Audio', icon: '🎞️', camPos: new THREE.Vector3(10.5, 12.5, 3.5), camTarget: new THREE.Vector3(10.5, 0.8, -6.5), desc: 'Ruang post-production video dengan workstation multi-monitor, rendering node, dan pemrosesan audio.' },
+      { id: 'lobby', name: 'MAIN LOBBY', sub: 'SEIYA AI VIDEO BUSINESS', icon: '🏛️', camPos: new THREE.Vector3(0, 14.5, 17.5), camTarget: new THREE.Vector3(0, 1.0, 4.5), desc: 'Main Lobby resepsionis dengan identitas besar SEIYA AI VIDEO BUSINESS dan titik pantau operasional pusat.' },
+      { id: 'lounge', name: 'MARKETING & DISTRIBUTION / STAFF LOUNGE', sub: 'Social Analytics & Employee Relaxation', icon: '📈', camPos: new THREE.Vector3(-10.5, 12.5, 14.5), camTarget: new THREE.Vector3(-10.5, 0.8, 4.8), desc: 'Area Marketing & Distribution (YouTube, TikTok, Facebook, Instagram analytics) serta Staff Lounge dengan sofa dan meja kopi.' },
+      { id: 'video', name: 'STUDIO VIDEO • CREATIVE TEAM • GRAPHIC DESIGN', sub: 'Production • Scriptwriting • Thumbnail Design', icon: '🎥', camPos: new THREE.Vector3(10.5, 12.5, 14.5), camTarget: new THREE.Vector3(10.5, 0.8, 4.8), desc: 'Studio Video utama dengan green screen, kamera & lighting, Creative Team untuk ide & skrip, serta Graphic Design untuk thumbnail & visual branding.' }
     ];
 
     const LOUNGE_SEATS = [
@@ -1741,25 +2228,25 @@
     };
 
     const AGENTS_ROSTER = [
-      { id: 'ai-manager', name: 'Maximus', isManager: true, divisionGroup: 'hub', alias: 'AI Manager (Koordinator Utama)', division: 'Ruang AI Hub', status: 'Online', task: 'Mengoordinasikan perintah SuperSEIYA & memanggil agen bidang ke Ruang Rapat.', roles: ['AI Manager', 'Workflow Orchestrator', 'Meeting Coordinator'], shirt: 0xe5b83b, pants: 0x1e293b, hair: 0x1e1b18, skin: 0xf1c27d, workPos: { x: 0.9, z: -7.4 }, ownerCallPos: { x: -10.0, z: -15.35 }, meetingPos: { x: 0, z: -19.05 }, allMeetingPos: { x: 0, z: -19.05 }, hubPos: { x: 0.9, z: -7.4 }, loungePos: { x: -11.2, z: 1.55 }, manualBreak: false, activeRandomAction: null },
-      { id: 'clip-1', name: 'Livia', divisionGroup: 'clipper', alias: 'Clipper Manager + Quality Controller + Social Media Specialist', division: 'Clipper Studio', status: 'Bekerja', task: 'Kurasi klip harian, kontrol kualitas & publikasi media sosial/YouTube.', roles: ['Clipper Manager', 'Quality Controller', 'Social Media Specialist'], shirt: 0x7c3aed, pants: 0x1e293b, hair: 0x3b2314, skin: 0xf3c69f, workPos: { x: -12.8, z: -7.7 }, meetingPos: { x: -1.45, z: -16.9 }, allMeetingPos: { x: -1.45, z: -17.7 }, hubPos: { x: -1.75, z: -17.8 }, loungePos: { x: -13.5, z: 5.2 }, manualBreak: false, activeRandomAction: null },
-      { id: 'clip-2', name: 'Cassian', divisionGroup: 'clipper', alias: 'Content Researcher + Video Analyzer + Hook Specialist + Clipper Editor + Caption Writer', division: 'Clipper Studio', status: 'Bekerja', task: 'Riset konten, analisis video, hook, pemotongan klip & penulisan caption.', roles: ['Content Researcher', 'Video Analyzer', 'Hook Specialist', 'Clipper Editor', 'Caption Writer'], shirt: 0x9333ea, pants: 0x0f172a, hair: 0x1e1b18, skin: 0xe0ac69, workPos: { x: -8.2, z: -7.7 }, meetingPos: { x: 1.45, z: -16.9 }, allMeetingPos: { x: 1.45, z: -17.7 }, hubPos: { x: 1.75, z: -17.8 }, loungePos: { x: -13.5, z: 6.2 }, manualBreak: false, activeRandomAction: null },
-      { id: 'const-1', name: 'Marcus', divisionGroup: 'construction', alias: 'Construction Manager + Project Planner + BIM Coordinator + Technical QC', division: 'Desain Konstruksi', status: 'Bekerja', task: 'Perencanaan proyek konstruksi, koordinasi BIM & pemeriksaan teknis.', roles: ['Construction Manager', 'Project Planner', 'BIM Coordinator', 'Technical QC'], shirt: 0x0284c7, pants: 0x1e293b, hair: 0x27272a, skin: 0xf1c27d, workPos: { x: 8.2, z: -7.7 }, meetingPos: { x: -1.45, z: -17.7 }, allMeetingPos: { x: -1.45, z: -16.9 }, hubPos: { x: -1.75, z: -16.4 }, loungePos: { x: -9.0, z: 5.2 }, manualBreak: false, activeRandomAction: null },
-      { id: 'const-2', name: 'Aurelia', divisionGroup: 'construction', alias: 'Architect Agent + Drafter Architecture + Structural Engineer + Structural Drafter + MEP Engineer + MEP Drafter', division: 'Desain Konstruksi', status: 'Bekerja', task: 'Desain rumah/denah arsitektur, gambar teknik, struktur & sistem MEP.', roles: ['Architect Agent', 'Drafter Architecture', 'Structural Engineer', 'Structural Drafter', 'MEP Engineer', 'MEP Drafter'], shirt: 0x0369a1, pants: 0x0f172a, hair: 0x451a03, skin: 0xf3c69f, workPos: { x: 12.8, z: -7.7 }, meetingPos: { x: 1.45, z: -17.7 }, allMeetingPos: { x: 1.45, z: -16.9 }, hubPos: { x: 1.75, z: -16.4 }, loungePos: { x: -9.0, z: 6.4 }, manualBreak: false, activeRandomAction: null },
-      { id: 'const-3', name: 'Titus', divisionGroup: 'construction', alias: 'Quantity Surveyor + Estimator', division: 'Desain Konstruksi', status: 'Bekerja', task: 'Perhitungan volume pekerjaan (BOQ) dan estimasi biaya (RAB) desain/rumah.', roles: ['Quantity Surveyor', 'Estimator'], shirt: 0x0ea5e9, pants: 0x1e293b, hair: 0x1c1917, skin: 0xe0ac69, workPos: { x: 10.5, z: -4.1 }, meetingPos: { x: -1.45, z: -15.3 }, allMeetingPos: { x: -1.45, z: -16.1 }, hubPos: { x: -1.75, z: -15.0 }, loungePos: { x: -8.2, z: 7.4 }, manualBreak: false, activeRandomAction: null },
-      { id: 'vid-1', name: 'Valeria', divisionGroup: 'video', alias: 'Video Producer + Creative Director + Production QC', division: 'Studio Video', status: 'Bekerja', task: 'Arahan kreatif produksi video, manajemen produksi & kontrol kualitas.', roles: ['Video Producer', 'Creative Director', 'Production QC'], shirt: 0xd97706, pants: 0x1e293b, hair: 0x292524, skin: 0xf3c69f, workPos: { x: 9.6, z: 4.15 }, meetingPos: { x: 1.45, z: -17.7 }, allMeetingPos: { x: 1.45, z: -16.1 }, hubPos: { x: 1.75, z: -15.0 }, loungePos: { x: -10.8, z: 6.5 }, manualBreak: false, activeRandomAction: null },
-      { id: 'vid-2', name: 'Lucius', divisionGroup: 'video', alias: 'Script Writer + Storyboard Artist', division: 'Studio Video', status: 'Bekerja', task: 'Penulisan skrip naratif dan ilustrasi storyboard adegan video.', roles: ['Script Writer', 'Storyboard Artist'], shirt: 0xb45309, pants: 0x0f172a, hair: 0x18181b, skin: 0xf1c27d, workPos: { x: 11.6, z: 4.15 }, meetingPos: { x: 0, z: -13.15 }, allMeetingPos: { x: -1.45, z: -15.3 }, hubPos: { x: -1.75, z: -13.6 }, loungePos: { x: -11.8, z: 6.5 }, manualBreak: false, activeRandomAction: null },
-      { id: 'vid-3', name: 'Gaius', divisionGroup: 'video', alias: 'Video Director + Cinematography Advisor', division: 'Studio Video', status: 'Bekerja', task: 'Penyutradaraan syuting, komposisi kamera tripod & lighting studio.', roles: ['Video Director', 'Cinematography Advisor'], shirt: 0xea580c, pants: 0x1e293b, hair: 0x3f2e21, skin: 0xe0ac69, workPos: { x: 8.2, z: 6.95 }, meetingPos: { x: -3.92, z: -16.3 }, allMeetingPos: { x: 1.45, z: -15.3 }, hubPos: { x: 1.75, z: -13.6 }, loungePos: { x: -12.8, z: 6.5 }, manualBreak: false, activeRandomAction: null },
-      { id: 'vid-4', name: 'Octavia', divisionGroup: 'video', alias: 'Video Editor + Motion Graphics + Audio Specialist', division: 'Studio Video', status: 'Bekerja', task: 'Editing video utama, motion graphics & mixing audio produksi.', roles: ['Video Editor', 'Motion Graphics Designer', 'Audio Specialist'], shirt: 0xc2410c, pants: 0x0f172a, hair: 0x1c1917, skin: 0xf3c69f, workPos: { x: 15.28, z: 5.4 }, meetingPos: { x: 3.92, z: -16.3 }, allMeetingPos: { x: -1.45, z: -14.5 }, hubPos: { x: -3.3, z: -12.4 }, loungePos: { x: -12.9, z: 4.25 }, manualBreak: false, activeRandomAction: null },
-      { id: 'hub-1', name: 'Cato', divisionGroup: 'hub', alias: 'AI Researcher', division: 'Ruang AI Hub', status: 'Bekerja', task: 'Riset data, tren referensi & analisis informasi pendukung proyek.', roles: ['AI Researcher'], shirt: 0x059669, pants: 0x1e293b, hair: 0x27272a, skin: 0xf1c27d, workPos: { x: -0.9, z: -7.4 }, meetingPos: { x: -3.92, z: -15.15 }, allMeetingPos: { x: 1.45, z: -14.5 }, hubPos: { x: -0.9, z: -7.4 }, loungePos: { x: -11.5, z: 4.25 }, manualBreak: false, activeRandomAction: null },
-      { id: 'hub-2', name: 'Julia', divisionGroup: 'hub', alias: 'AI Data Analyst', division: 'Main Lobby & AI Hub', status: 'Bekerja', task: 'Analisis metrik performa, progres tugas & laporan operasional.', roles: ['AI Data Analyst'], shirt: 0x10b981, pants: 0x0f172a, hair: 0x451a03, skin: 0xf3c69f, workPos: { x: -1.1, z: 4.6 }, meetingPos: { x: -3.92, z: -16.3 }, allMeetingPos: { x: -3.92, z: -16.3 }, hubPos: { x: -1.1, z: 4.6 }, loungePos: { x: -12.6, z: 1.55 }, manualBreak: false, activeRandomAction: null },
-      { id: 'hub-3', name: 'Flavia', divisionGroup: 'hub', alias: 'AI Receptionist', division: 'Main Lobby', status: 'Online', task: 'Menyambut tamu di Resepsionis & mencatat instruksi masuk.', roles: ['AI Receptionist'], shirt: 0xec4899, pants: 0x1e293b, hair: 0x292524, skin: 0xf3c69f, workPos: { x: 1.1, z: 4.6 }, meetingPos: { x: 3.92, z: -16.3 }, allMeetingPos: { x: 3.92, z: -16.3 }, hubPos: { x: 3.3, z: -12.4 }, loungePos: { x: -9.8, z: 1.55 }, manualBreak: false, activeRandomAction: null }
+      { id: 'ai-manager', name: 'Maximus', isManager: true, divisionGroup: 'hub', alias: 'AI Manager (Koordinator Utama)', division: 'Ruang AI Hub', status: 'Online', task: 'Mengoordinasikan perintah SuperSEIYA & memanggil agen bidang ke Ruang Rapat Utama.', roles: ['AI Manager', 'Workflow Orchestrator', 'Meeting Coordinator'], shirt: 0xe5b83b, pants: 0x1e293b, hair: 0x1e1b18, skin: 0xf1c27d, workPos: { x: 1.0, z: -15.35 }, ownerCallPos: { x: -10.0, z: -15.35 }, meetingPos: { x: 10.8, z: -19.05 }, allMeetingPos: { x: 10.8, z: -19.05 }, hubPos: { x: 1.0, z: -15.35 }, loungePos: { x: -11.2, z: 1.55 }, manualBreak: false, activeRandomAction: null },
+      { id: 'clip-1', name: 'Livia', divisionGroup: 'clipper', alias: 'Clipper Manager + Quality Controller + Social Media Specialist', division: 'Clipper Studio', status: 'Bekerja', task: 'Kurasi klip harian, kontrol kualitas & publikasi media sosial/YouTube.', roles: ['Clipper Manager', 'Quality Controller', 'Social Media Specialist'], shirt: 0x7c3aed, pants: 0x1e293b, hair: 0x3b2314, skin: 0xf3c69f, workPos: { x: -12.8, z: -7.7 }, meetingPos: { x: 9.35, z: -16.9 }, allMeetingPos: { x: 9.35, z: -17.7 }, hubPos: { x: -1.75, z: -17.8 }, loungePos: { x: -13.5, z: 5.2 }, manualBreak: false, activeRandomAction: null },
+      { id: 'clip-2', name: 'Cassian', divisionGroup: 'clipper', alias: 'Content Researcher + Video Analyzer + Hook Specialist + Clipper Editor + Caption Writer', division: 'Clipper Studio', status: 'Bekerja', task: 'Riset konten, analisis video, hook, pemotongan klip & penulisan caption.', roles: ['Content Researcher', 'Video Analyzer', 'Hook Specialist', 'Clipper Editor', 'Caption Writer'], shirt: 0x9333ea, pants: 0x0f172a, hair: 0x1e1b18, skin: 0xe0ac69, workPos: { x: -8.2, z: -7.7 }, meetingPos: { x: 12.25, z: -16.9 }, allMeetingPos: { x: 12.25, z: -17.7 }, hubPos: { x: 1.75, z: -17.8 }, loungePos: { x: -13.5, z: 6.2 }, manualBreak: false, activeRandomAction: null },
+      { id: 'const-1', name: 'Marcus', divisionGroup: 'construction', alias: 'Construction Manager + Project Planner + BIM Coordinator + Technical QC', division: 'Desain Konstruksi', status: 'Bekerja', task: 'Perencanaan proyek konstruksi, koordinasi BIM & pemeriksaan teknis.', roles: ['Construction Manager', 'Project Planner', 'BIM Coordinator', 'Technical QC'], shirt: 0x0284c7, pants: 0x1e293b, hair: 0x27272a, skin: 0xf1c27d, workPos: { x: 8.2, z: -7.7 }, meetingPos: { x: 9.35, z: -17.7 }, allMeetingPos: { x: 9.35, z: -16.9 }, hubPos: { x: -1.75, z: -16.4 }, loungePos: { x: -9.0, z: 5.2 }, manualBreak: false, activeRandomAction: null },
+      { id: 'const-2', name: 'Aurelia', divisionGroup: 'construction', alias: 'Architect Agent + Drafter Architecture + Structural Engineer + Structural Drafter + MEP Engineer + MEP Drafter', division: 'Desain Konstruksi', status: 'Bekerja', task: 'Desain rumah/denah arsitektur, gambar teknik, struktur & sistem MEP.', roles: ['Architect Agent', 'Drafter Architecture', 'Structural Engineer', 'Structural Drafter', 'MEP Engineer', 'MEP Drafter'], shirt: 0x0369a1, pants: 0x0f172a, hair: 0x451a03, skin: 0xf3c69f, workPos: { x: 12.8, z: -7.7 }, meetingPos: { x: 12.25, z: -17.7 }, allMeetingPos: { x: 12.25, z: -16.9 }, hubPos: { x: 1.75, z: -16.4 }, loungePos: { x: -9.0, z: 6.4 }, manualBreak: false, activeRandomAction: null },
+      { id: 'const-3', name: 'Titus', divisionGroup: 'construction', alias: 'Quantity Surveyor + Estimator', division: 'Desain Konstruksi', status: 'Bekerja', task: 'Perhitungan volume pekerjaan (BOQ) dan estimasi biaya (RAB) desain/rumah.', roles: ['Quantity Surveyor', 'Estimator'], shirt: 0x0ea5e9, pants: 0x1e293b, hair: 0x1c1917, skin: 0xe0ac69, workPos: { x: 10.5, z: -4.1 }, meetingPos: { x: 9.35, z: -15.3 }, allMeetingPos: { x: 9.35, z: -16.1 }, hubPos: { x: -1.75, z: -15.0 }, loungePos: { x: -8.2, z: 7.4 }, manualBreak: false, activeRandomAction: null },
+      { id: 'vid-1', name: 'Valeria', divisionGroup: 'video', alias: 'Video Producer + Creative Director + Production QC', division: 'Studio Video', status: 'Bekerja', task: 'Arahan kreatif produksi video, manajemen produksi & kontrol kualitas.', roles: ['Video Producer', 'Creative Director', 'Production QC'], shirt: 0xd97706, pants: 0x1e293b, hair: 0x292524, skin: 0xf3c69f, workPos: { x: 9.6, z: 4.15 }, meetingPos: { x: 12.25, z: -17.7 }, allMeetingPos: { x: 12.25, z: -16.1 }, hubPos: { x: 1.75, z: -15.0 }, loungePos: { x: -10.8, z: 6.5 }, manualBreak: false, activeRandomAction: null },
+      { id: 'vid-2', name: 'Lucius', divisionGroup: 'video', alias: 'Script Writer + Storyboard Artist', division: 'Studio Video', status: 'Bekerja', task: 'Penulisan skrip naratif dan ilustrasi storyboard adegan video.', roles: ['Script Writer', 'Storyboard Artist'], shirt: 0xb45309, pants: 0x0f172a, hair: 0x18181b, skin: 0xf1c27d, workPos: { x: 11.6, z: 4.15 }, meetingPos: { x: 10.8, z: -13.15 }, allMeetingPos: { x: 9.35, z: -15.3 }, hubPos: { x: -1.75, z: -13.6 }, loungePos: { x: -11.8, z: 6.5 }, manualBreak: false, activeRandomAction: null },
+      { id: 'vid-3', name: 'Gaius', divisionGroup: 'video', alias: 'Video Director + Cinematography Advisor', division: 'Studio Video', status: 'Bekerja', task: 'Penyutradaraan syuting, komposisi kamera tripod & lighting studio.', roles: ['Video Director', 'Cinematography Advisor'], shirt: 0xea580c, pants: 0x1e293b, hair: 0x3f2e21, skin: 0xe0ac69, workPos: { x: 8.2, z: 6.95 }, meetingPos: { x: 6.7, z: -16.3 }, allMeetingPos: { x: 12.25, z: -15.3 }, hubPos: { x: 1.75, z: -13.6 }, loungePos: { x: -12.8, z: 6.5 }, manualBreak: false, activeRandomAction: null },
+      { id: 'vid-4', name: 'Octavia', divisionGroup: 'video', alias: 'Video Editor + Motion Graphics + Audio Specialist', division: 'Studio Video', status: 'Bekerja', task: 'Editing video utama, motion graphics & mixing audio produksi.', roles: ['Video Editor', 'Motion Graphics Designer', 'Audio Specialist'], shirt: 0xc2410c, pants: 0x0f172a, hair: 0x1c1917, skin: 0xf3c69f, workPos: { x: 15.28, z: 5.4 }, meetingPos: { x: 14.9, z: -16.3 }, allMeetingPos: { x: 9.35, z: -14.5 }, hubPos: { x: -3.3, z: -12.4 }, loungePos: { x: -12.9, z: 4.25 }, manualBreak: false, activeRandomAction: null },
+      { id: 'hub-1', name: 'Cato', divisionGroup: 'hub', alias: 'AI Researcher', division: 'Ruang AI Hub', status: 'Bekerja', task: 'Riset data, tren referensi & analisis informasi pendukung proyek.', roles: ['AI Researcher'], shirt: 0x059669, pants: 0x1e293b, hair: 0x27272a, skin: 0xf1c27d, workPos: { x: -1.0, z: -15.35 }, meetingPos: { x: 6.7, z: -15.15 }, allMeetingPos: { x: 12.25, z: -14.5 }, hubPos: { x: -1.0, z: -15.35 }, loungePos: { x: -11.5, z: 4.25 }, manualBreak: false, activeRandomAction: null },
+      { id: 'hub-2', name: 'Julia', divisionGroup: 'hub', alias: 'AI Data Analyst', division: 'Main Lobby & AI Hub', status: 'Bekerja', task: 'Analisis metrik performa, progres tugas & laporan operasional.', roles: ['AI Data Analyst'], shirt: 0x10b981, pants: 0x0f172a, hair: 0x451a03, skin: 0xf3c69f, workPos: { x: -1.1, z: 4.6 }, meetingPos: { x: 6.7, z: -16.3 }, allMeetingPos: { x: 6.7, z: -16.3 }, hubPos: { x: -1.1, z: 4.6 }, loungePos: { x: -12.6, z: 1.55 }, manualBreak: false, activeRandomAction: null },
+      { id: 'hub-3', name: 'Flavia', divisionGroup: 'hub', alias: 'AI Receptionist', division: 'Main Lobby', status: 'Online', task: 'Menyambut tamu di Resepsionis & mencatat instruksi masuk.', roles: ['AI Receptionist'], shirt: 0xec4899, pants: 0x1e293b, hair: 0x292524, skin: 0xf3c69f, workPos: { x: 1.1, z: 4.6 }, meetingPos: { x: 14.9, z: -16.3 }, allMeetingPos: { x: 14.9, z: -16.3 }, hubPos: { x: 3.3, z: -12.4 }, loungePos: { x: -9.8, z: 1.55 }, manualBreak: false, activeRandomAction: null }
     ];
 
-    const humanCommissioners = [];
     const characterEntities = [];
 
     const RAPAT_DOORWAY = {
+      doorX: 8.1,
       stagingZ: -10.85,
       doorZ: -11.6,
       insideZ: -12.45
@@ -1769,13 +2256,13 @@
     const rapatDoorQueue = [];
 
     const activityItems = [
-      { icon: '👑', title: 'SuperSEIYA di Ruang Owner', meta: 'Agen bekerja default • Istirahat dikontrol Owner/Komisaris' },
+      { icon: '👑', title: 'SuperSEIYA di Ruang Owner', meta: 'Agen bekerja default • Istirahat dikontrol Owner' },
       { icon: '🕒', title: 'Jam Real-Time WIB Aktif', meta: 'Sinkron zona waktu WIB (UTC+7)' },
-      { icon: '🔐', title: 'Ruang Komisaris Terkunci Login', meta: 'Menunggu login Human • 5 mnt lalu' }
+      { icon: '⚡', title: 'Ruang Rapat Utama & AI Hub Siap', meta: 'Seluruh agen siap menerima delegasi perintah' }
     ];
 
     const commandHistoryLogs = [
-      { time: 'WIB', actor: 'Sistem', summary: 'Jam real-time WIB aktif; agen bekerja default dan istirahat hanya melalui tombol Istirahat Semua Agen oleh Owner/Komisaris.' }
+      { time: 'WIB', actor: 'Sistem', summary: 'Jam real-time WIB aktif; Ruang Rapat Utama dan Ruang AI Hub siap digunakan.' }
     ];
 
     const projectsData = [
@@ -1820,13 +2307,13 @@
     function toggleAgentIndividualBreak(agentId) {
       const auth = getActiveAuthorityActor();
       if (!auth.allowed) {
-        addActivity('⛔', 'Akses Ditolak', 'Hanya Owner atau Komisaris yang dapat mengatur istirahat agen');
-        appendChat('Sistem', 'Hanya Owner (SuperSEIYA) atau Komisaris yang berhak mengatur istirahat agen.');
+        addActivity('⛔', 'Akses Ditolak', 'Hanya Owner yang dapat mengatur istirahat agen');
+        appendChat('Sistem', 'Hanya Owner (SuperSEIYA) yang berhak mengatur istirahat agen.');
         return;
       }
 
       const ent = characterEntities.find(e => e.data.id === agentId);
-      if (!ent || ent.isOwner || ent.data.isHuman) return;
+      if (!ent || ent.isOwner) return;
       const ag = ent.data;
 
       if (!ag.manualBreak) {
@@ -1876,8 +2363,8 @@
     function openSelectAgentBreakModal() {
       const auth = getActiveAuthorityActor();
       if (!auth.allowed) {
-        addActivity('⛔', 'Akses Ditolak', 'Hanya Owner atau Komisaris yang dapat memilih agen istirahat');
-        appendChat('Sistem', 'Hanya Owner (SuperSEIYA) atau Komisaris yang berhak memilih agen untuk istirahat.');
+        addActivity('⛔', 'Akses Ditolak', 'Hanya Owner yang dapat memilih agen istirahat');
+        appendChat('Sistem', 'Hanya Owner (SuperSEIYA) yang berhak memilih agen untuk istirahat.');
         return;
       }
       const m = document.getElementById('select-agent-break-modal');
@@ -1935,6 +2422,9 @@
     function getSeatedFacingRotation(x, z) {
       if (z <= -18.8) return 0;
       if (z >= -13.4) return Math.PI;
+      if (x > 4.4 && z < -12.0) {
+        return x < 10.8 ? Math.PI / 2 : -Math.PI / 2;
+      }
       return x < 0 ? Math.PI / 2 : -Math.PI / 2;
     }
 
@@ -1985,7 +2475,7 @@
 
       const tie = new THREE.Mesh(
         new THREE.BoxGeometry(0.1, 0.44, 0.03),
-        new THREE.MeshBasicMaterial({ color: isOwner ? 0xe5b83b : data.isHuman ? 0x34d399 : 0xe2e8f0 })
+        new THREE.MeshBasicMaterial({ color: isOwner ? 0xe5b83b : 0xe2e8f0 })
       );
       tie.position.set(0, 0.9, 0.16);
       root.add(tie);
@@ -2031,13 +2521,13 @@
         rightLeg,
         leftArm,
         rightArm,
-        targetPos: new THREE.Vector3(data.workPos.x, isOwner || data.isHuman ? 0.34 : 0.18, data.workPos.z),
+        targetPos: new THREE.Vector3(data.workPos.x, isOwner ? 0.34 : 0.18, data.workPos.z),
         phase: Math.random() * Math.PI * 2,
         domEl: null,
         bubbleEl: null,
         bubbleTimer: 0
       };
-      if (isOwner || data.isHuman) {
+      if (isOwner) {
         setCharacterSeatedPose(entity, true);
       }
       return entity;
@@ -2081,7 +2571,7 @@
       if (!inConstruction && goalInConstruction) {
         const sideDoorZ = -5.83;
         if (cz < -11.6) {
-          const backDoorX = cx < -4.4 ? -4.4 : cx > 4.4 ? 4.4 : 0.0;
+          const backDoorX = cx < -4.4 ? -4.4 : cx > 4.4 ? 8.1 : 0.0;
           if (Math.hypot(cx - backDoorX, cz - (-11.6)) > 0.45) {
             return new THREE.Vector3(backDoorX, 0.18, -11.6);
           }
@@ -2126,7 +2616,7 @@
       if (!inClipper && goalInClipper) {
         const sideDoorZ = -5.83;
         if (cz < -11.6) {
-          const backDoorX = cx < -4.4 ? -4.4 : cx > 4.4 ? 4.4 : 0.0;
+          const backDoorX = cx < -4.4 ? -4.4 : cx > 4.4 ? 8.1 : 0.0;
           if (Math.hypot(cx - backDoorX, cz - (-11.6)) > 0.45) {
             return new THREE.Vector3(backDoorX, 0.18, -11.6);
           }
@@ -2152,7 +2642,7 @@
       }
       if (!inVideo && goalInVideo) {
         if (cz < -11.6) {
-          const backDoorX = cx < -4.4 ? -4.4 : cx > 4.4 ? 4.4 : 0.0;
+          const backDoorX = cx < -4.4 ? -4.4 : cx > 4.4 ? 8.1 : 0.0;
           if (Math.hypot(cx - backDoorX, cz - (-11.6)) > 0.45) {
             return new THREE.Vector3(backDoorX, 0.18, -11.6);
           }
@@ -2178,7 +2668,7 @@
       }
       if (!inLounge && goalInLounge) {
         if (cz < -11.6) {
-          const backDoorX = cx < -4.4 ? -4.4 : cx > 4.4 ? 4.4 : 0.0;
+          const backDoorX = cx < -4.4 ? -4.4 : cx > 4.4 ? 8.1 : 0.0;
           if (Math.hypot(cx - backDoorX, cz - (-11.6)) > 0.45) {
             return new THREE.Vector3(backDoorX, 0.18, -11.6);
           }
@@ -2196,7 +2686,7 @@
 
       const inBackRow = cz < -12.0;
       const goalInBackRow = gz < -12.0;
-      const goalInRapat = goalInBackRow && Math.abs(gx) <= 4.35;
+      const goalInRapat = goalInBackRow && gx > 4.45;
 
       if (!inBackRow && goalInRapat) {
         if (!rapatDoorQueue.includes(ent.data.id) && rapatDoorOccupantId !== ent.data.id) {
@@ -2204,25 +2694,33 @@
         }
 
         if (rapatDoorOccupantId === ent.data.id) {
-          if (Math.abs(cx) > 0.32 && cz > RAPAT_DOORWAY.doorZ) {
-            return new THREE.Vector3(0, 0.18, RAPAT_DOORWAY.stagingZ);
+          if (cx < 4.45) {
+            if (Math.abs(cx - 3.3) > 0.35 && cz > -6.5) {
+              return new THREE.Vector3(3.3, 0.18, -5.83);
+            }
+            return new THREE.Vector3(5.45, 0.18, -5.83);
+          }
+          if (Math.abs(cx - RAPAT_DOORWAY.doorX) > 0.35 && cz > RAPAT_DOORWAY.doorZ) {
+            return new THREE.Vector3(RAPAT_DOORWAY.doorX, 0.18, RAPAT_DOORWAY.stagingZ);
           }
           if (cz > RAPAT_DOORWAY.insideZ) {
-            return new THREE.Vector3(0, 0.18, RAPAT_DOORWAY.insideZ);
+            return new THREE.Vector3(RAPAT_DOORWAY.doorX, 0.18, RAPAT_DOORWAY.insideZ);
           }
           return ent.targetPos;
         } else {
+          if (cx < 4.45) {
+            const qIdx = Math.max(0, rapatDoorQueue.indexOf(ent.data.id));
+            return new THREE.Vector3(2.8, 0.18, -6.2 - qIdx * 0.45);
+          }
           const qIdx = Math.max(0, rapatDoorQueue.indexOf(ent.data.id));
-          const side = qIdx % 2 === 0 ? -2.35 : 2.35;
-          const row = Math.floor(qIdx / 2);
-          const slotX = qIdx < 2 ? (qIdx === 0 ? -0.55 : 0.55) : side;
-          const slotZ = qIdx < 2 ? -10.85 : (-10.65 + row * 0.85);
+          const slotX = RAPAT_DOORWAY.doorX + (qIdx % 2 === 0 ? -0.65 : 0.65);
+          const slotZ = RAPAT_DOORWAY.stagingZ + Math.floor(qIdx / 2) * 0.75;
           return new THREE.Vector3(slotX, 0.18, slotZ);
         }
       }
 
-      if (inBackRow && Math.abs(cx) <= 4.35 && goalInRapat) {
-        const tableMinX = -1.25, tableMaxX = 1.25, tableMinZ = -18.75, tableMaxZ = -13.45;
+      if (inBackRow && cx > 4.45 && goalInRapat) {
+        const tableMinX = 9.5, tableMaxX = 12.1, tableMinZ = -18.75, tableMaxZ = -13.45;
         const crossesConfTable =
           Math.min(cx, gx) < tableMaxX &&
           Math.max(cx, gx) > tableMinX &&
@@ -2230,7 +2728,7 @@
           Math.max(cz, gz) > tableMinZ;
 
         if (crossesConfTable) {
-          const aisleX = gx <= 0 ? -2.45 : 2.45;
+          const aisleX = gx <= 10.8 ? 8.1 : 13.5;
           if (Math.abs(cx - aisleX) > 0.3 && cz > -13.35) {
             return new THREE.Vector3(aisleX, 0.18, -12.6);
           }
@@ -2242,32 +2740,16 @@
       }
 
       if (inBackRow && !goalInBackRow) {
-        const doorX = cx < -4.4 ? -4.4 : cx > 4.4 ? 4.4 : 0.0;
+        const doorX = cx < -4.4 ? -8.1 : cx > 4.4 ? 8.1 : 0.0;
         if (Math.hypot(cx - doorX, cz - (-11.6)) > 0.45) {
           return new THREE.Vector3(doorX, 0.18, -11.6);
         }
       }
       if (!inBackRow && goalInBackRow) {
-        const doorX = gx < -4.4 ? -4.4 : gx > 4.4 ? 4.4 : 0.0;
+        const doorX = gx < -4.4 ? -8.1 : gx > 4.4 ? 8.1 : 0.0;
         if (Math.hypot(cx - doorX, cz - (-11.6)) > 0.45 && cz > -11.6) {
           return new THREE.Vector3(doorX, 0.18, -11.6);
         }
-      }
-
-      const deskMinX = -1.65, deskMaxX = 1.65, deskMinZ = -10.05, deskMaxZ = -8.2;
-      const segCrossesHubDesk =
-        Math.min(cx, gx) < deskMaxX &&
-        Math.max(cx, gx) > deskMinX &&
-        Math.min(cz, gz) < deskMaxZ &&
-        Math.max(cz, gz) > deskMinZ;
-
-      if (segCrossesHubDesk) {
-        const passX = cx <= 0 ? -2.1 : 2.1;
-        if (Math.abs(cx - passX) > 0.3) {
-          return new THREE.Vector3(passX, 0.18, cz);
-        }
-        const passZ = gz < cz ? -10.45 : -7.6;
-        return new THREE.Vector3(passX, 0.18, passZ);
       }
 
       const distOwnWork = ent.data.workPos ? Math.hypot(cx - ent.data.workPos.x, cz - ent.data.workPos.z) : Infinity;
@@ -2287,9 +2769,6 @@
       characterEntities.push(createRobloxAvatar(OWNER_DATA, true));
       AGENTS_ROSTER.forEach(agent => {
         characterEntities.push(createRobloxAvatar(agent, false));
-      });
-      humanCommissioners.forEach(human => {
-        characterEntities.push(createRobloxAvatar(human, false));
       });
       renderRightPanel();
     }
@@ -2311,12 +2790,10 @@
         el.className = 'agent-tag-3d';
         const badgeColor = ent.isOwner
           ? 'bg-amber-400 text-slate-950 border-amber-200'
-          : ent.data.isHuman
-            ? 'bg-emerald-400 text-slate-950 border-emerald-100'
-            : ent.data.isManager
-              ? 'bg-sky-500 text-white border-sky-300'
-              : 'bg-slate-950/90 text-white border-amber-400/40';
-        const prefix = ent.isOwner ? '👑 ' : ent.data.isHuman ? '🧑 HUMAN • ' : ent.data.isManager ? '⚡ ' : '';
+          : ent.data.isManager
+            ? 'bg-sky-500 text-white border-sky-300'
+            : 'bg-slate-950/90 text-white border-amber-400/40';
+        const prefix = ent.isOwner ? '👑 ' : ent.data.isManager ? '⚡ ' : '';
         el.innerHTML = `
           <div class="px-2 py-0.5 rounded-full text-[10px] font-bold border shadow-md whitespace-nowrap ${badgeColor}">
             ${prefix}${ent.data.name}
@@ -2404,23 +2881,14 @@
       if (selected === 'SuperSEIYA') {
         return { allowed: true, name: 'SuperSEIYA (Owner)' };
       }
-      const matchedHuman = humanCommissioners.find(
-        h => h.name.toLowerCase() === String(selected).toLowerCase()
-      );
-      if (matchedHuman || /komisaris|human/i.test(String(selected))) {
-        return {
-          allowed: true,
-          name: matchedHuman ? `${matchedHuman.name} (Komisaris)` : 'Komisaris (Human)'
-        };
-      }
       return { allowed: false, name: selected };
     }
 
     function triggerRestAllAgentsByAuthority() {
       const auth = getActiveAuthorityActor();
       if (!auth.allowed) {
-        addActivity('⛔', 'Akses Ditolak', 'Hanya Owner atau Komisaris yang dapat mengistirahatkan agen');
-        appendChat('Sistem', 'Hanya Owner (SuperSEIYA) atau Komisaris yang berhak mengistirahatkan seluruh agen.');
+        addActivity('⛔', 'Akses Ditolak', 'Hanya Owner yang dapat mengistirahatkan agen');
+        appendChat('Sistem', 'Hanya Owner (SuperSEIYA) yang berhak mengistirahatkan seluruh agen.');
         return;
       }
 
@@ -2436,12 +2904,11 @@
       rapatDoorOccupantId = null;
       rapatDoorOccupantTimer = 0;
 
-      document.getElementById('active-flow-badge').textContent = 'Istirahat Semua Agen';
       const btnLabel = document.getElementById('rest-all-agents-label');
       if (btnLabel) btnLabel.textContent = 'Kerjakan Semua Agen';
 
       characterEntities.forEach(ent => {
-        if (ent.isOwner || ent.data.isHuman) return;
+        if (ent.isOwner) return;
         ent.data.manualBreak = true;
         ent.data.activeRandomAction = null;
         const seat = assignFreeLoungeSeat(ent.data.id);
@@ -2479,12 +2946,12 @@
       const lbl = document.getElementById('autonomous-label');
       const btn = document.getElementById('autonomous-btn');
       if (isAutonomousSimEnabled) {
-        lbl.textContent = 'Simulasi: ON';
-        btn.classList.remove('opacity-60');
+        if (lbl) lbl.textContent = 'Simulasi: ON';
+        if (btn) btn.classList.remove('opacity-60');
         addActivity('🤖', 'Simulasi Interaksi Kantor Aktif', 'Agen dapat ke pantry, saling sapa antar-studio & istirahat santai');
       } else {
-        lbl.textContent = 'Simulasi: OFF';
-        btn.classList.add('opacity-60');
+        if (lbl) lbl.textContent = 'Simulasi: OFF';
+        if (btn) btn.classList.add('opacity-60');
         addActivity('⏸️', 'Simulasi Otomatis Dijeda', 'Agen hanya bergerak sesuai perintah langsung');
       }
     }
@@ -2502,7 +2969,7 @@
 
     function triggerRandomOfficeInteraction() {
       const eligible = characterEntities.filter(
-        e => !e.isOwner && !e.data.isHuman && !e.data.manualBreak && !e.data.activeRandomAction
+        e => !e.isOwner && !e.data.manualBreak && !e.data.activeRandomAction
       );
       if (eligible.length < 2) return;
 
@@ -2612,7 +3079,6 @@
       rapatDoorQueue.length = 0;
       rapatDoorOccupantId = null;
       rapatDoorOccupantTimer = 0;
-      document.getElementById('active-flow-badge').textContent = 'Maximus → Ruang Owner';
       const mgr = characterEntities.find(e => e.data.id === 'ai-manager');
       if (mgr) {
         mgr.data.status = 'Menuju Ruang Owner';
@@ -2677,17 +3143,6 @@
           label: matchEnt.data.name
         };
       }
-      if (/komisaris|human/i.test(String(senderName || ''))) {
-        const activeHuman = characterEntities.find(e => e.data.isHuman);
-        if (activeHuman) {
-          return {
-            x: THREE.MathUtils.clamp(activeHuman.mesh.position.x - 1.0, 6.4, 16.4),
-            z: THREE.MathUtils.clamp(activeHuman.mesh.position.z + 0.85, -18.8, -12.6),
-            label: activeHuman.data.name
-          };
-        }
-        return { x: 9.2, z: -15.6, label: 'Komisaris' };
-      }
       return { x: -10.0, z: -15.35, label: 'SuperSEIYA' };
     }
 
@@ -2701,7 +3156,7 @@
         if (mgr) {
           mgr.data.status = 'Koordinasi Umum';
           mgr.targetPos.set(mgr.data.meetingPos.x, 0.18, mgr.data.meetingPos.z);
-          setAgentSpeechBubble('ai-manager', 'Perintah diterima. Mengoordinasikan tim AI Hub...', 6);
+          setAgentSpeechBubble('ai-manager', 'Perintah diterima. Mengoordinasikan tim di Ruang AI Hub...', 6);
         }
         if (runAiNow) askMultiAgentAI(commandText, senderName, 'hub');
         return;
@@ -2711,36 +3166,35 @@
       rapatDoorQueue.length = 0;
       rapatDoorOccupantId = null;
       rapatDoorOccupantTimer = 0;
-      document.getElementById('active-flow-badge').textContent = `Rapat ${match.label}`;
 
       if (mgr) {
         mgr.data.manualBreak = false;
         mgr.data.activeRandomAction = null;
         mgr.data.status = `Rapat ${match.label}`;
-        mgr.data.task = `Mengkoordinasikan perintah "${commandText}" di Ruang Rapat bersama ${match.names}.`;
+        mgr.data.task = `Mengkoordinasikan perintah "${commandText}" di Ruang Rapat Utama bersama ${match.names}.`;
         mgr.targetPos.set(mgr.data.meetingPos.x, 0.18, mgr.data.meetingPos.z);
-        setAgentSpeechBubble('ai-manager', `Rapat ${match.label} di Ruang Rapat! (${match.names})`, 7);
+        setAgentSpeechBubble('ai-manager', `Rapat ${match.label} di Ruang Rapat Utama! (${match.names})`, 7);
       }
 
       let slotIdx = 0;
       const meetingSlots = [
-        { x: -1.45, z: -17.7 },
-        { x: 1.45, z: -17.7 },
-        { x: -1.45, z: -16.9 },
-        { x: 1.45, z: -16.9 }
+        { x: 9.35, z: -17.7 },
+        { x: 12.25, z: -17.7 },
+        { x: 9.35, z: -16.9 },
+        { x: 12.25, z: -16.9 }
       ];
 
       characterEntities.forEach(ent => {
-        if (ent.isOwner || ent.data.isHuman || ent.data.id === 'ai-manager') return;
+        if (ent.isOwner || ent.data.id === 'ai-manager') return;
         if (match.agentIds.includes(ent.data.id)) {
           const slot = meetingSlots[slotIdx % meetingSlots.length];
           slotIdx++;
           ent.data.manualBreak = false;
           ent.data.activeRandomAction = null;
           ent.data.status = `Rapat (${match.label})`;
-          ent.data.task = `Menghampiri Maximus di Ruang Rapat untuk koordinasi: "${commandText}".`;
+          ent.data.task = `Menghampiri Maximus di Ruang Rapat Utama untuk koordinasi: "${commandText}".`;
           ent.targetPos.set(slot.x, 0.18, slot.z);
-          setAgentSpeechBubble(ent.data.id, `Menuju Ruang Rapat (${match.label})!`, 6);
+          setAgentSpeechBubble(ent.data.id, `Menuju Ruang Rapat Utama (${match.label})!`, 6);
         } else if (!ent.data.manualBreak) {
           ent.data.status = 'Bekerja';
           ent.targetPos.set(ent.data.workPos.x, 0.18, ent.data.workPos.z);
@@ -2748,9 +3202,9 @@
       });
 
       focusRoom('meeting-room');
-      addActivity('⚡', `Maximus Panggil Tim ${match.label}`, `Kata kunci "${match.keywordMatched}" → ${match.names} ke Ruang Rapat`);
+      addActivity('⚡', `Maximus Panggil Tim ${match.label}`, `Kata kunci "${match.keywordMatched}" → ${match.names} ke Ruang Rapat Utama`);
       commandHistoryLogs.unshift({ time: new Date().toTimeString().slice(0, 5), actor: senderName, summary: `Delegasi [${match.keywordMatched}] → Maximus & ${match.names}` });
-      appendChat('Maximus', `Perintah [${match.keywordMatched}] dari ${senderName} diterima! Saya memanggil ${match.names} ke Ruang Rapat untuk mengeksekusi tugas.`);
+      appendChat('Maximus', `Perintah [${match.keywordMatched}] dari ${senderName} diterima! Saya memanggil ${match.names} ke Ruang Rapat Utama untuk mengeksekusi tugas.`);
       renderRightPanel();
 
       if (runAiNow) {
@@ -2770,22 +3224,21 @@
       rapatDoorQueue.length = 0;
       rapatDoorOccupantId = null;
       rapatDoorOccupantTimer = 0;
-      document.getElementById('active-flow-badge').textContent = 'Rapat Semua (13 Agen)';
       characterEntities.forEach(ent => {
-        if (ent.isOwner || ent.data.isHuman) return;
+        if (ent.isOwner) return;
         ent.data.manualBreak = false;
         ent.data.activeRandomAction = null;
         const seat = ent.data.allMeetingPos || ent.data.meetingPos;
-        ent.data.status = 'Rapat di Ruang Rapat';
-        ent.data.task = 'Mengikuti rapat koordinasi seluruh tim di Ruang Rapat.';
+        ent.data.status = 'Rapat di Ruang Rapat Utama';
+        ent.data.task = 'Mengikuti rapat koordinasi seluruh tim di Ruang Rapat Utama.';
         ent.targetPos.set(seat.x, 0.18, seat.z);
-        setAgentSpeechBubble(ent.data.id, 'Menuju kursi Ruang Rapat!', 5.5);
+        setAgentSpeechBubble(ent.data.id, 'Menuju kursi Ruang Rapat Utama!', 5.5);
       });
       focusRoom('meeting-room');
-      addActivity('⚡', 'SuperSEIYA Mengajak Rapat Seluruh 13 Agen', 'Semua agen menuju kursi masing-masing di Ruang Rapat');
-      commandHistoryLogs.unshift({ time: new Date().toTimeString().slice(0, 5), actor: 'SuperSEIYA', summary: 'Rapat Semua → 13 agen menuju & duduk di Ruang Rapat' });
-      appendChat('SuperSEIYA', 'Seluruh 13 agen, silakan masuk ke Ruang Rapat dan duduk di kursi masing-masing.');
-      setTimeout(() => appendChat('Maximus', 'Siap SuperSEIYA! Seluruh 13 agen berjalan santai mengikuti koridor menuju Ruang Rapat.'), 400);
+      addActivity('⚡', 'SuperSEIYA Mengajak Rapat Seluruh 13 Agen', 'Semua agen menuju kursi masing-masing di Ruang Rapat Utama');
+      commandHistoryLogs.unshift({ time: new Date().toTimeString().slice(0, 5), actor: 'SuperSEIYA', summary: 'Rapat Semua → 13 agen menuju & duduk di Ruang Rapat Utama' });
+      appendChat('SuperSEIYA', 'Seluruh 13 agen, silakan masuk ke Ruang Rapat Utama dan duduk di kursi masing-masing.');
+      setTimeout(() => appendChat('Maximus', 'Siap SuperSEIYA! Seluruh 13 agen berjalan santai mengikuti koridor menuju Ruang Rapat Utama.'), 400);
       renderRightPanel();
     }
 
@@ -2795,11 +3248,10 @@
       rapatDoorQueue.length = 0;
       rapatDoorOccupantId = null;
       rapatDoorOccupantTimer = 0;
-      document.getElementById('active-flow-badge').textContent = 'Semua Bekerja';
       const btnLabel = document.getElementById('rest-all-agents-label');
       if (btnLabel) btnLabel.textContent = 'Istirahat Semua Agen';
       characterEntities.forEach(ent => {
-        if (ent.isOwner || ent.data.isHuman) return;
+        if (ent.isOwner) return;
         ent.data.manualBreak = false;
         ent.data.activeRandomAction = null;
         releaseLoungeSeat(ent.data.id);
@@ -2816,119 +3268,52 @@
     }
 
     // =========================================================================
-    // 10. COMMISSIONER LOGIN (HUMAN CHARACTER IN RUANG KOMISARIS)
-    // =========================================================================
-    function openCommissionerLoginModal() {
-      const m = document.getElementById('commissioner-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      renderCommissionerLoggedList();
-    }
-
-    function closeCommissionerLoginModal() {
-      const m = document.getElementById('commissioner-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-
-    function renderCommissionerLoggedList() {
-      const box = document.getElementById('comm-logged-list');
-      if (!humanCommissioners.length) {
-        box.innerHTML = '';
-        return;
-      }
-      box.innerHTML = `
-        <p class="text-[11px] font-semibold text-emerald-400">Karakter HUMAN Aktif di Ruang Komisaris:</p>
-        ${humanCommissioners.map(h => `
-          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-400/30">
-            <div>
-              <span class="font-bold text-white">🧑 ${h.name}</span>
-              <span class="text-[10px] text-emerald-300 ml-1">(${h.alias})</span>
-            </div>
-            <button type="button" onclick="logoutCommissioner('${h.id}')" class="text-[10px] text-rose-400 hover:underline font-bold">Keluar</button>
-          </div>
-        `).join('')}
-      `;
-    }
-
-    function updateChatSenderOptions() {
-      const sel = document.getElementById('chat-sender-select');
-      if (!sel) return;
-      const base = '<option value="SuperSEIYA">SuperSEIYA (Owner)</option>';
-      const commOpts = humanCommissioners.length
-        ? humanCommissioners.map(h => `<option value="${h.name}">${h.name} (Human)</option>`).join('')
-        : '<option value="Komisaris">Komisaris (Human)</option>';
-      sel.innerHTML = base + commOpts;
-    }
-
-    function submitCommissionerLogin(e) {
-      e.preventDefault();
-      const nameVal = document.getElementById('comm-name-input').value.trim();
-      const roleVal = document.getElementById('comm-role-input').value;
-      const passVal = document.getElementById('comm-pass-input').value.trim();
-      if (!nameVal) return;
-      if (passVal !== 'SEIYA2026') {
-        appendChat('Sistem Keamanan', 'Kode akses Ruang Komisaris tidak valid. Gunakan kode SEIYA2026.');
-        return;
-      }
-
-      const seats = [
-        { x: 9.2, z: -17.35 },
-        { x: 10.8, z: -17.35 },
-        { x: 12.4, z: -17.35 },
-        { x: 9.2, z: -14.8 },
-        { x: 10.8, z: -14.8 },
-        { x: 12.4, z: -14.8 }
-      ];
-      const slot = seats[humanCommissioners.length % seats.length];
-      const newHuman = {
-        id: 'human-comm-' + Date.now(),
-        name: nameVal,
-        isHuman: true,
-        alias: roleVal,
-        division: 'Ruang Komisaris',
-        status: 'Online • HUMAN',
-        task: 'Hadir sebagai perwakilan Human di Ruang Komisaris untuk memantau bisnis & memberi arahan.',
-        roles: [roleVal, 'Human Identity', 'Ruang Komisaris'],
-        shirt: 0x10b981,
-        pants: 0x090b10,
-        hair: 0x1e293b,
-        skin: 0xf3c69f,
-        workPos: { x: slot.x, z: slot.z },
-        allMeetingPos: { x: slot.x, z: slot.z },
-        hubPos: { x: slot.x, z: slot.z },
-        loungePos: { x: slot.x, z: slot.z }
-      };
-      humanCommissioners.push(newHuman);
-      spawnAllCharacters();
-      init3DOverlays();
-      updateChatSenderOptions();
-      closeCommissionerLoginModal();
-      document.getElementById('comm-name-input').value = '';
-      document.getElementById('comm-login-label').textContent = `Komisaris (${humanCommissioners.length})`;
-      focusRoom('commissioner-room');
-      addActivity('🤝', `${nameVal} (HUMAN) Login`, `Hadir duduk di Ruang Komisaris sebagai ${roleVal}`);
-      appendChat('Flavia', `${nameVal} (HUMAN) telah login dan muncul di Ruang Komisaris.`);
-    }
-
-    function logoutCommissioner(id) {
-      const idx = humanCommissioners.findIndex(h => h.id === id);
-      if (idx !== -1) {
-        const removed = humanCommissioners.splice(idx, 1)[0];
-        spawnAllCharacters();
-        init3DOverlays();
-        renderCommissionerLoggedList();
-        updateChatSenderOptions();
-        document.getElementById('comm-login-label').textContent = humanCommissioners.length ? `Komisaris (${humanCommissioners.length})` : 'Login Komisaris';
-        appendChat('Flavia', `${removed.name} (HUMAN) keluar dari Ruang Komisaris.`);
-      }
-    }
-
-    // =========================================================================
-    // 11. SIDEBAR NAVIGATION, DRAWER VIEWS, RIGHT PANEL & MINIMIZABLE CHAT
+    // 10. SIDEBAR NAVIGATION, DRAWER VIEWS, RIGHT PANEL & MINIMIZABLE CHAT
     // =========================================================================
     let chatMinimized = false;
     let unreadChatCount = 0;
+    let leftSidebarMinimized = true;
+    let rightPanelMinimized = true;
+
+    function toggleLeftSidebarMinimize() {
+      leftSidebarMinimized = !leftSidebarMinimized;
+      const panel = document.getElementById('left-sidebar-panel');
+      const btn = document.getElementById('left-sidebar-min-btn');
+      const icon = document.getElementById('left-sidebar-min-icon');
+      if (!panel || !btn || !icon) return;
+
+      if (leftSidebarMinimized) {
+        panel.classList.add('is-minimized');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.title = 'Perbesar Menu Kiri';
+        icon.textContent = '+';
+      } else {
+        panel.classList.remove('is-minimized');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.title = 'Minimize Menu Kiri';
+        icon.textContent = '−';
+      }
+    }
+
+    function toggleRightPanelMinimize() {
+      rightPanelMinimized = !rightPanelMinimized;
+      const panel = document.getElementById('right-info-panel');
+      const btn = document.getElementById('right-panel-min-btn');
+      const icon = document.getElementById('right-panel-min-icon');
+      if (!panel || !btn || !icon) return;
+
+      if (rightPanelMinimized) {
+        panel.classList.add('is-minimized');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.title = 'Perbesar Panel Kanan';
+        icon.textContent = '+';
+      } else {
+        panel.classList.remove('is-minimized');
+        btn.setAttribute('aria-expanded', 'true');
+        btn.title = 'Minimize Panel Kanan';
+        icon.textContent = '−';
+      }
+    }
 
     function updateChatMinimizeUI() {
       const widget = document.getElementById('chat-widget');
@@ -3031,24 +3416,21 @@
       drawer.classList.add('flex');
 
       if (tab === 'team') {
-        const allMembers = [...humanCommissioners, ...AGENTS_ROSTER];
-        title.textContent = 'Direktori Tim (13 AI Agent + Human)';
-        sub.textContent = `SuperSEIYA (Owner) • ${humanCommissioners.length} Human Komisaris • 13 AI Agent`;
+        const allMembers = [...AGENTS_ROSTER];
+        title.textContent = 'Direktori Tim (13 AI Agent)';
+        sub.textContent = `SuperSEIYA (Owner) • 13 AI Agent`;
         content.innerHTML = allMembers.map(a => `
           <div class="p-3 rounded-2xl bg-white/5 border border-white/10 transition space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <div onclick="inspectAgent('${a.id}')" class="flex items-center gap-1.5 flex-wrap cursor-pointer">
                 <span class="font-bold text-xs text-white hover:text-amber-300">${a.name}</span>
-                ${a.isHuman ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-emerald-400 text-slate-950">HUMAN</span>' : ''}
                 ${a.isManager ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-amber-400 text-slate-950">AI MANAGER</span>' : ''}
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span class="text-[10px] font-semibold text-emerald-400">● ${a.status}</span>
-                ${!a.isHuman ? `
-                  <button type="button" onclick="toggleAgentIndividualBreak('${a.id}')" class="px-2 py-0.5 rounded-lg text-[9px] font-extrabold ${a.manualBreak ? 'bg-emerald-400 text-slate-950' : 'bg-amber-400/20 text-amber-300 border border-amber-400/40 hover:bg-amber-400/35'}">
-                    ${a.manualBreak ? '💼 Kerja' : '☕ Istirahat'}
-                  </button>
-                ` : ''}
+                <button type="button" onclick="toggleAgentIndividualBreak('${a.id}')" class="px-2 py-0.5 rounded-lg text-[9px] font-extrabold ${a.manualBreak ? 'bg-emerald-400 text-slate-950' : 'bg-amber-400/20 text-amber-300 border border-amber-400/40 hover:bg-amber-400/35'}">
+                  ${a.manualBreak ? '💼 Kerja' : '☕ Istirahat'}
+                </button>
               </div>
             </div>
             <p onclick="inspectAgent('${a.id}')" class="text-[10px] font-semibold text-amber-400 cursor-pointer">${a.alias}</p>
@@ -3060,7 +3442,7 @@
         `).join('');
       } else if (tab === 'rooms') {
         title.textContent = 'Ruangan SEIYA Studio';
-        sub.textContent = '3 Baris Sejajar + Ruang AI Hub • Klik untuk fokus kamera';
+        sub.textContent = '8 Ruangan Aktif • Klik untuk fokus kamera';
         content.innerHTML = ROOM_SPECS.map(r => `
           <div onclick="focusRoom('${r.id}')" class="p-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 cursor-pointer transition">
             <div class="flex items-center gap-2 mb-1">
@@ -3114,14 +3496,13 @@
         `).join('');
       } else if (tab === 'reports') {
         title.textContent = 'Laporan Operasional Studio';
-        sub.textContent = 'Ringkasan status Owner, Komisaris & 13 AI Agent';
+        sub.textContent = 'Ringkasan status Owner & 13 AI Agent';
         content.innerHTML = `
           <div class="p-3.5 rounded-2xl bg-amber-400/10 border border-amber-400/30 space-y-2">
             <div class="flex justify-between"><span class="text-slate-300">Status Koneksi AI:</span><span class="font-bold ${isAIConnected ? 'text-emerald-400' : 'text-rose-400'}">${isAIConnected ? 'AI Connect' : 'AI Disconnect'}</span></div>
             <div class="flex justify-between"><span class="text-slate-300">Owner (Duduk Ruang Owner):</span><span class="font-bold text-amber-300">SuperSEIYA</span></div>
             <div class="flex justify-between"><span class="text-slate-300">AI Manager Terpisah:</span><span class="font-bold text-sky-300">Maximus</span></div>
             <div class="flex justify-between"><span class="text-slate-300">AI Agent Aktif:</span><span class="font-bold text-white">13 Agen Romawi</span></div>
-            <div class="flex justify-between"><span class="text-slate-300">Komisaris / Rekan Bisnis (Human):</span><span class="font-bold text-emerald-400">${humanCommissioners.length} Orang</span></div>
           </div>
         `;
       } else if (tab === 'settings') {
@@ -3130,9 +3511,8 @@
         content.innerHTML = `
           <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
             <p class="font-bold text-white">Status Koneksi AI: <span class="${isAIConnected ? 'text-emerald-400' : 'text-rose-400'}">${isAIConnected ? 'AI Connect' : 'AI Disconnect'}</span></p>
-            <p class="text-[11px] text-slate-300">Simulasi pergerakan jalur koridor, delegasi kata kunci Maximus ke Ruang Rapat, jam WIB real-time, tombol istirahat individu per agen, dan login Komisaris Human siap dihubungkan dengan endpoint API AI Agent (/api/chat).</p>
+            <p class="text-[11px] text-slate-300">Simulasi pergerakan jalur koridor, delegasi kata kunci Maximus ke Ruang Rapat Utama, jam WIB real-time, dan tombol istirahat individu per agen siap dihubungkan dengan endpoint API AI Agent (/api/chat).</p>
             <button type="button" onclick="checkAIConnectionStatus(true)" class="w-full py-2 rounded-xl bg-sky-400 text-slate-950 font-bold">🔄 Cek Ulang Koneksi AI</button>
-            <button type="button" onclick="openCommissionerLoginModal()" class="w-full py-2 rounded-xl bg-emerald-400 text-slate-950 font-bold">🔐 Kelola Login Komisaris (Human)</button>
           </div>
         `;
       }
@@ -3150,10 +3530,10 @@
       document.getElementById('drawer-content').innerHTML = `
         <div class="p-3.5 rounded-2xl bg-amber-400/10 border border-amber-400/30 space-y-2">
           <div class="flex justify-between"><span class="text-slate-400">Ruangan / Divisi:</span><span class="font-bold text-white">${a.division}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Tipe Karakter:</span><span class="font-bold ${ent.isOwner || a.isHuman ? 'text-emerald-400' : 'text-sky-300'}">${ent.isOwner ? 'Owner (Human • Duduk Saja)' : a.isHuman ? 'Komisaris / Rekan Bisnis (HUMAN)' : a.isManager ? 'AI Manager (Terpisah)' : 'AI Agent'}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Tipe Karakter:</span><span class="font-bold ${ent.isOwner ? 'text-emerald-400' : 'text-sky-300'}">${ent.isOwner ? 'Owner (Human • Duduk Saja)' : a.isManager ? 'AI Manager (Terpisah)' : 'AI Agent'}</span></div>
           <div class="flex justify-between"><span class="text-slate-400">Status:</span><span class="font-bold text-emerald-400">● ${a.status}</span></div>
         </div>
-        ${!ent.isOwner && !a.isHuman ? `
+        ${!ent.isOwner ? `
           <button type="button" onclick="toggleAgentIndividualBreak('${a.id}')" class="w-full py-2.5 rounded-xl font-bold shadow ${a.manualBreak ? 'bg-emerald-400 hover:bg-emerald-300 text-slate-950' : 'bg-amber-400 hover:bg-amber-300 text-slate-950'}">
             ${a.manualBreak ? '💼 Kembalikan ' + a.name + ' Bekerja' : '☕ Kirim ' + a.name + ' Istirahat ke Kursi Lounge'}
           </button>
@@ -3249,21 +3629,18 @@
           </div>
         `).join('');
       } else if (currentRightTab === 'agents') {
-        const list = [...humanCommissioners, ...AGENTS_ROSTER];
+        const list = [...AGENTS_ROSTER];
         body.innerHTML = list.map(a => `
           <div class="flex items-center justify-between gap-1.5 p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/5">
             <div onclick="inspectAgent('${a.id}')" class="cursor-pointer min-w-0">
               <div class="flex items-center gap-1 truncate">
                 <span class="font-bold text-white truncate">${a.name}</span>
-                ${a.isHuman ? '<span class="text-[9px] text-emerald-400 font-bold">[HUMAN]</span>' : ''}
               </div>
               <p class="text-[10px] text-amber-300 truncate">${a.status} • ${a.division}</p>
             </div>
-            ${!a.isHuman ? `
-              <button type="button" onclick="toggleAgentIndividualBreak('${a.id}')" class="px-2 py-1 rounded-lg text-[9px] font-extrabold shrink-0 transition ${a.manualBreak ? 'bg-emerald-400 text-slate-950 hover:bg-emerald-300' : 'bg-amber-400/20 text-amber-300 border border-amber-400/40 hover:bg-amber-400/35'}" title="${a.manualBreak ? 'Kembalikan bekerja' : 'Kirim istirahat ke kursi lounge'}">
-                ${a.manualBreak ? '💼 Kerja' : '☕ Istirahat'}
-              </button>
-            ` : ''}
+            <button type="button" onclick="toggleAgentIndividualBreak('${a.id}')" class="px-2 py-1 rounded-lg text-[9px] font-extrabold shrink-0 transition ${a.manualBreak ? 'bg-emerald-400 text-slate-950 hover:bg-emerald-300' : 'bg-amber-400/20 text-amber-300 border border-amber-400/40 hover:bg-amber-400/35'}" title="${a.manualBreak ? 'Kembalikan bekerja' : 'Kirim istirahat ke kursi lounge'}">
+              ${a.manualBreak ? '💼 Kerja' : '☕ Istirahat'}
+            </button>
           </div>
         `).join('');
       } else {
@@ -3464,7 +3841,7 @@
         return;
       }
 
-      if (sender === 'SuperSEIYA' || sender === 'Komisaris') {
+      if (sender === 'SuperSEIYA') {
         const matched = detectDivisionFromCommand(msg);
         if (matched) {
           triggerKeywordDelegation(msg, sender, true);
@@ -3481,7 +3858,6 @@
         rapatDoorQueue.length = 0;
         rapatDoorOccupantId = null;
         rapatDoorOccupantTimer = 0;
-        document.getElementById('active-flow-badge').textContent = `Maximus → ${pos.label}`;
         if (mgr) {
           mgr.data.manualBreak = false;
           mgr.data.activeRandomAction = null;
@@ -3530,7 +3906,7 @@
             if (turn.agentId) {
               setAgentSpeechBubble(turn.agentId, turn.message.slice(0, 75) + (turn.message.length > 75 ? '...' : ''), 7.0);
               const ent = characterEntities.find(e => e.data.id === turn.agentId);
-              if (ent && !ent.isOwner && !ent.data.isHuman) {
+              if (ent && !ent.isOwner) {
                 ent.data.task = `Selesai mengerjakan bagian: "${message.slice(0, 45)}..."`;
               }
             }
@@ -3591,7 +3967,7 @@
       if (rapatDoorOccupantId) {
         rapatDoorOccupantTimer += dt;
         const occ = characterEntities.find(c => c.data.id === rapatDoorOccupantId);
-        const goalInsideRapat = occ && occ.targetPos.z < -12.0 && Math.abs(occ.targetPos.x) <= 4.35;
+        const goalInsideRapat = occ && occ.targetPos.z < -12.0 && occ.targetPos.x > 4.45;
         if (!occ || !goalInsideRapat || occ.mesh.position.z <= RAPAT_DOORWAY.insideZ || rapatDoorOccupantTimer > 4.0) {
           rapatDoorOccupantId = null;
           rapatDoorOccupantTimer = 0;
@@ -3601,7 +3977,7 @@
         while (rapatDoorQueue.length > 0) {
           const nextId = rapatDoorQueue.shift();
           const nextEnt = characterEntities.find(c => c.data.id === nextId);
-          const nextGoalInsideRapat = nextEnt && nextEnt.targetPos.z < -12.0 && Math.abs(nextEnt.targetPos.x) <= 4.35;
+          const nextGoalInsideRapat = nextEnt && nextEnt.targetPos.z < -12.0 && nextEnt.targetPos.x > 4.45;
           if (nextEnt && nextGoalInsideRapat && nextEnt.mesh.position.z > RAPAT_DOORWAY.insideZ) {
             rapatDoorOccupantId = nextEnt.data.id;
             rapatDoorOccupantTimer = 0;
@@ -3627,15 +4003,6 @@
           return;
         }
 
-        if (ent.data.isHuman) {
-          ent.mesh.position.set(ent.data.workPos.x, 0.34, ent.data.workPos.z);
-          setCharacterSeatedPose(ent, true);
-          ent.mesh.rotation.y = 0;
-          ent.leftArm.rotation.x = Math.sin(elapsed * 2.0 + ent.phase) * 0.04;
-          ent.rightArm.rotation.x = -Math.sin(elapsed * 2.0 + ent.phase) * 0.04;
-          return;
-        }
-
         const waypoint = computeNextCorridorWaypoint(ent);
         const dist = ent.mesh.position.distanceTo(waypoint);
         const distToWork = ent.data.workPos
@@ -3644,7 +4011,7 @@
         const distToTarget = Math.hypot(ent.mesh.position.x - ent.targetPos.x, ent.mesh.position.z - ent.targetPos.z);
 
         const isAtWorkstation = currentSimMode === 'work' && !ent.data.manualBreak && !ent.data.activeRandomAction && distToWork < 0.45 && distToTarget < 0.55;
-        const isAtMeeting = (currentSimMode === 'delegation-meeting' || currentSimMode === 'all-meeting') && ent.mesh.position.z < -12.35 && Math.abs(ent.mesh.position.x) <= 4.35 && distToTarget < 0.45;
+        const isAtMeeting = (currentSimMode === 'delegation-meeting' || currentSimMode === 'all-meeting') && ent.mesh.position.z < -12.35 && ent.mesh.position.x > 4.45 && distToTarget < 0.45;
         const isAtLoungeSeat = (currentSimMode === 'lounge' || ent.data.manualBreak || ent.data.activeRandomAction === 'quick-lounge' || ent.data.status.includes('Lounge') || ent.data.status.includes('Istirahat Siang')) && distToTarget < 0.55;
 
         if (isAtWorkstation) {
