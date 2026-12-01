@@ -90,6 +90,15 @@
     #right-info-panel.is-minimized #right-panel-collapsible-body {
       display: none;
     }
+    /* [WORKFLOW] chip status aktivitas di atas kepala agen */
+    .wf-chip-3d {
+      position: absolute;
+      transform: translate(-50%, 2px);
+      pointer-events: none;
+      z-index: 12;
+      white-space: nowrap;
+    }
+    .wf-pre { white-space: pre-wrap; word-break: break-word; }
     .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
     .custom-scroll::-webkit-scrollbar-track { background: transparent; }
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(229, 184, 59, 0.35); border-radius: 99px; }
@@ -127,6 +136,10 @@
       </span>
     </div>
 
+    <!-- [WORKFLOW] Tombol Dashboard Produksi 13 AI Agent -->
+    <button type="button" onclick="openWorkflowModal()" id="wf-open-btn" class="hud-btn rounded-2xl px-3 py-2 text-[11px] font-bold text-sky-300 flex items-center gap-1.5" title="Dashboard Produksi 13 AI Agent & Persetujuan Owner">
+      <span>🎬</span><span class="hidden sm:inline">Produksi</span><span id="wf-approval-badge" class="hidden px-1.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-extrabold">0</span>
+    </button>
     <button type="button" onclick="openDeliverablesModal()" id="deliverables-btn" class="hud-btn rounded-2xl px-3 py-2 text-[11px] font-bold text-emerald-300 border-emerald-400/40 flex items-center gap-1.5" title="Lihat Percakapan Rapat Agen & Download Hasil Kerja">
       <span>📄</span><span class="hidden sm:inline">Hasil Kerja AI</span><span id="deliverables-badge" class="px-1.5 py-0.2 rounded-full bg-emerald-400 text-slate-950 text-[9px] font-extrabold">0</span>
     </button>
@@ -143,6 +156,23 @@
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
       </svg>
     </button>
+  </div>
+
+  <!-- [WORKFLOW] Strip ringkasan operasional real-time -->
+  <div id="wf-strip" onclick="openWorkflowModal()" title="Klik untuk membuka Dashboard Produksi" class="fixed top-16 left-1/2 -translate-x-1/2 z-20 hud-panel rounded-2xl px-3 py-1.5 hidden xl:flex items-center gap-2.5 text-[10px] font-semibold cursor-pointer">
+    <span id="wf-mode-label" class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-extrabold">SIMULATION MODE</span>
+    <span class="text-slate-300" title="Agen alur produksi">👥 13</span>
+    <span id="wf-c-work" class="text-sky-300" title="Bekerja">⌨️ 0</span>
+    <span id="wf-c-disc" class="text-fuchsia-300" title="Diskusi / Rapat">🗣️ 0</span>
+    <span id="wf-c-break" class="text-yellow-200" title="Istirahat">☕ 0</span>
+    <span id="wf-c-idle" class="text-slate-400" title="Idle">🪑 0</span>
+    <span id="wf-c-done" class="text-emerald-300" title="Selesai tugas terakhir">✅ 0</span>
+    <span id="wf-c-err" class="text-rose-300" title="Error">⚠️ 0</span>
+    <span class="text-white/20">|</span>
+    <span id="wf-c-vprod" class="text-sky-200" title="Video dalam produksi">🎞️ 0</span>
+    <span id="wf-c-vwait" class="text-amber-300" title="Menunggu persetujuan Owner">⏳ 0</span>
+    <span id="wf-c-vok" class="text-emerald-300" title="Disetujui">✔️ 0</span>
+    <span id="wf-c-target" class="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300" title="Target harian (disetujui hari ini)">🎯 0/5</span>
   </div>
 
   <!-- Left Sidebar Navigation & Owner Profile -->
@@ -252,6 +282,8 @@
     </div>
 
     <div id="chat-collapsible-body" class="pt-2">
+      <!-- [WORKFLOW] Status fase diskusi AI Manager -->
+      <div id="mgr-phase-label" onclick="openWorkflowModal()" class="mb-1.5 px-2.5 py-1 rounded-xl bg-sky-500/10 border border-sky-400/25 text-[10px] text-sky-200 font-semibold cursor-pointer">💬 Diskusi dengan Maximus</div>
       <div id="chat-feed" class="space-y-1.5 max-h-32 overflow-y-auto custom-scroll text-[11px] pr-1 mb-2 select-text" style="user-select: text;">
         <div class="flex items-baseline justify-between gap-2">
           <p><span class="font-bold text-amber-300">Maximus :</span> <span class="text-slate-200">Kantor aktif! Seluruh agen dapat berinteraksi ke pantry, sapa antar-studio, atau istirahat di lounge.</span></p>
@@ -360,6 +392,45 @@
     </div>
   </div>
 
+  <!-- Modal 2: Commissioner Login -->
+  <div id="commissioner-modal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="hud-panel rounded-3xl w-full max-w-md p-6 border border-emerald-400/35">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+        <div>
+          <h3 class="font-extrabold text-base text-white">Login Ruang Komisaris & Rekan Bisnis</h3>
+          <p class="text-xs text-emerald-400">Karakter HUMAN muncul di Ruang Komisaris setelah login berhasil</p>
+        </div>
+        <button type="button" onclick="closeCommissionerLoginModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center text-sm font-bold">✕</button>
+      </div>
+      <form onsubmit="submitCommissionerLogin(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Nama Lengkap (Human)</label>
+          <input id="comm-name-input" type="text" required placeholder="Contoh: Hendra Kusuma" class="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Peran / Jabatan Komisaris atau Rekan Bisnis</label>
+          <select id="comm-role-input" class="w-full bg-slate-900 border border-white/15 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-emerald-400">
+            <option value="Komisaris Utama (Human)">Komisaris Utama (Human)</option>
+            <option value="Rekan Bisnis Strategis (Human)">Rekan Bisnis Strategis (Human)</option>
+            <option value="Investor & Dewan Komisaris (Human)">Investor & Dewan Komisaris (Human)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Kode Akses Ruang Komisaris</label>
+          <input id="comm-pass-input" type="password" required value="SEIYA2026" placeholder="Masukkan kode akses..." class="w-full bg-white/5 border border-white/15 rounded-xl px-3.5 py-2.5 text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
+          <p class="text-[10px] text-slate-400 mt-1">Kode akses aktif: <span class="text-emerald-300 font-mono">SEIYA2026</span></p>
+        </div>
+        <div id="comm-logged-list" class="pt-1 space-y-1.5"></div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeCommissionerLoginModal()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-semibold">Batal</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold shadow-lg shadow-emerald-500/20">
+            Masuk ke Ruang Komisaris
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal 2: Pilih Agen yang Mau Diistirahatkan -->
   <div id="select-agent-break-modal" class="fixed inset-0 z-40 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
     <div class="hud-panel rounded-3xl w-full max-w-lg p-6 border border-sky-400/40 max-h-[85vh] flex flex-col">
@@ -376,6 +447,45 @@
       <div class="flex items-center justify-end gap-2 pt-3 mt-3 border-t border-white/10">
         <button type="button" onclick="closeSelectAgentBreakModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 font-semibold text-xs">Tutup</button>
       </div>
+    </div>
+  </div>
+
+  <!-- [WORKFLOW] Modal 5: Dashboard Produksi 13 AI Agent -->
+  <div id="workflow-modal" class="fixed inset-0 z-40 bg-black/80 backdrop-blur-sm hidden items-center justify-center p-3">
+    <div class="hud-panel rounded-3xl w-full max-w-6xl p-5 border border-sky-400/40 max-h-[92vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 border-b border-white/10 pb-3 mb-3">
+        <div class="min-w-0">
+          <h3 class="font-extrabold text-base text-white">Dashboard Produksi • 13 AI Agent SEIYA</h3>
+          <p id="wf-modal-sub" class="text-xs text-sky-300">Alur: Riset → Strategi → Naskah → Produksi → Editing → QC → Evaluasi → SEO → Marketing → Persetujuan Owner</p>
+        </div>
+        <button type="button" onclick="closeWorkflowModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center text-sm font-bold shrink-0">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 mb-2.5 text-[11px]">
+        <label class="flex items-center gap-1.5 text-slate-300 font-semibold">Jumlah video per batch
+          <select id="wf-batch-size" onchange="wfSetBatchSize(this.value)" class="bg-slate-900 border border-white/15 rounded-lg px-2 py-1 text-amber-300 font-bold focus:outline-none">
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5" selected>5</option>
+          </select>
+        </label>
+        <button type="button" id="wf-pause-btn" onclick="wfTogglePause()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">⏸️ Jeda</button>
+        <button type="button" onclick="wfCancelBatch()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-bold border border-rose-400/30">⛔ Batalkan Batch</button>
+        <button type="button" onclick="wfRequestDailyReport()" class="px-3 py-1.5 rounded-xl bg-emerald-400/20 hover:bg-emerald-400/30 text-emerald-200 font-bold border border-emerald-400/30">📊 Laporan Harian (Analytics)</button>
+        <label class="flex items-center gap-1 text-slate-300"><input type="checkbox" id="wf-autobreak" onchange="wfSetSetting('autoBreak', this.checked)" checked /> Istirahat otomatis</label>
+        <label class="flex items-center gap-1 text-slate-300"><input type="checkbox" id="wf-smoke" onchange="wfSetSetting('smokeAnim', this.checked)" /> Animasi merokok</label>
+        <button type="button" onclick="wfClearHistory()" class="ml-auto px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-400 font-semibold">🗑️ Hapus Riwayat</button>
+      </div>
+
+      <div id="wf-stats" class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-12 gap-1.5 mb-2.5 text-[10px]"></div>
+
+      <div class="flex flex-wrap items-center gap-1.5 border-b border-white/10 pb-2 mb-2 text-[11px] font-bold">
+        <button type="button" data-wftab="videos" onclick="wfSwitchTab('videos')" class="wf-tab px-3 py-1 rounded-xl">🎞️ Video & Persetujuan</button>
+        <button type="button" data-wftab="agents" onclick="wfSwitchTab('agents')" class="wf-tab px-3 py-1 rounded-xl">👥 Status 13 Agen</button>
+        <button type="button" data-wftab="discussions" onclick="wfSwitchTab('discussions')" class="wf-tab px-3 py-1 rounded-xl">🗣️ Riwayat Diskusi & Rapat</button>
+        <button type="button" data-wftab="messages" onclick="wfSwitchTab('messages')" class="wf-tab px-3 py-1 rounded-xl">🛰️ Komunikasi AI</button>
+        <button type="button" data-wftab="reports" onclick="wfSwitchTab('reports')" class="wf-tab px-3 py-1 rounded-xl">📊 Laporan</button>
+      </div>
+
+      <div id="wf-modal-body" class="flex-1 overflow-y-auto custom-scroll pr-1 text-xs space-y-2 select-text" style="user-select: text;"></div>
     </div>
   </div>
 
@@ -1175,6 +1285,9 @@
       scene.add(grp);
     }
 
+    // [WORKFLOW] Registri layar monitor agar layar workstation bisa berubah sesuai pekerjaan agen
+    const ALL_MONITOR_DISPLAYS = [];
+
     function createMonitorScreen(w, h, theme) {
       const grp = new THREE.Group();
       const bezel = new THREE.Mesh(
@@ -1188,6 +1301,7 @@
       );
       display.position.z = 0.045;
       grp.add(display);
+      ALL_MONITOR_DISPLAYS.push(display);
       return grp;
     }
 
@@ -2662,7 +2776,9 @@
 
         if (rapatDoorOccupantId === ent.data.id) {
           if (cx < 4.45) {
-            if (Math.abs(cx - 3.3) > 0.35 && cz > -6.5) {
+            // [WORKFLOW-FIX] sebelumnya memakai |cx - 3.3| sehingga agen bolak-balik di depan pintu samping
+            // dan tidak pernah masuk Ruang Rapat. Sekarang: sejajarkan dulu ke garis pintu (z), baru masuk.
+            if (Math.abs(cz - (-5.83)) > 0.32) {
               return new THREE.Vector3(3.3, 0.18, -5.83);
             }
             return new THREE.Vector3(5.45, 0.18, -5.83);
@@ -2936,7 +3052,9 @@
 
     function triggerRandomOfficeInteraction() {
       const eligible = characterEntities.filter(
-        e => !e.isOwner && !e.data.manualBreak && !e.data.activeRandomAction
+        e => !e.isOwner && !e.data.manualBreak && !e.data.activeRandomAction &&
+          // [WORKFLOW] agen yang punya tugas aktif / sedang diskusi / rapat tidak boleh ikut animasi acak
+          !(typeof wfIsAgentBusy === 'function' && wfIsAgentBusy(e.data.id))
       );
       if (eligible.length < 2) return;
 
@@ -2952,7 +3070,7 @@
         addActivity('☕', `${ag.name} ke Pantry`, `Seduh minuman hangat dari ${ag.division}`);
 
         setTimeout(() => {
-          if (ag.manualBreak || currentSimMode !== 'work') return;
+          if (ag.manualBreak || currentSimMode !== 'work' || ag.activeRandomAction !== 'pantry') return; // [WORKFLOW] guard
           ag.activeRandomAction = null;
           ag.status = 'Bekerja';
           actorEnt.targetPos.set(ag.workPos.x, 0.18, ag.workPos.z);
@@ -2976,7 +3094,7 @@
         }, 1800);
 
         setTimeout(() => {
-          if (ag.manualBreak || currentSimMode !== 'work') return;
+          if (ag.manualBreak || currentSimMode !== 'work' || ag.activeRandomAction !== 'greet') return; // [WORKFLOW] guard
           ag.activeRandomAction = null;
           ag.status = 'Bekerja';
           actorEnt.targetPos.set(ag.workPos.x, 0.18, ag.workPos.z);
@@ -2990,7 +3108,7 @@
         setAgentSpeechBubble(ag.id, 'Duduk santai sebentar di lounge ✨', 5.0);
 
         setTimeout(() => {
-          if (ag.manualBreak || currentSimMode !== 'work') return;
+          if (ag.manualBreak || currentSimMode !== 'work' || ag.activeRandomAction !== 'quick-lounge') return; // [WORKFLOW] guard
           releaseLoungeSeat(ag.id);
           ag.activeRandomAction = null;
           ag.status = 'Bekerja';
@@ -3808,13 +3926,9 @@
         return;
       }
 
-      if (sender === 'SuperSEIYA') {
-        const matched = detectDivisionFromCommand(msg);
-        if (matched) {
-          triggerKeywordDelegation(msg, sender, true);
-          return;
-        }
-      }
+      // [WORKFLOW] Delegasi otomatis berdasarkan kata kunci dari chat DINONAKTIFKAN:
+      // Owner berdiskusi dulu dengan AI Manager. Agen lain baru diperintah setelah Owner
+      // mengucapkan "kerjakan video tersebut" atau menjawab "ok" atas pertanyaan kesiapan Maximus.
 
       appendChat(sender, msg);
 
@@ -3837,7 +3951,8 @@
         renderRightPanel();
       }
 
-      await askMultiAgentAI(msg, sender, 'auto');
+      // [WORKFLOW] Chat diteruskan ke AI Manager (mode diskusi / produksi)
+      await wfHandleOwnerChat(msg, sender);
     }
 
     async function askMultiAgentAI(message, sender, divisionHint = 'auto') {
@@ -4028,6 +4143,9 @@
         }
       });
 
+      // [WORKFLOW] animasi status kerja per agen (didefinisikan di script workflow)
+      if (typeof applyWorkflowFrame === 'function') applyWorkflowFrame(dt, elapsed);
+
       update3DOverlays(dt);
       renderer.render(scene, camera);
     }
@@ -4051,6 +4169,2009 @@
     checkAIConnectionStatus(false);
     setInterval(() => checkAIConnectionStatus(false), 30000);
     animate();
+  </script>
+
+  <!-- [WORKFLOW] Engine alur kerja 13 AI Agent (script terpisah, menyambung ke kode lama) -->
+  <script>
+    // =========================================================================
+    // 13. [WORKFLOW] SEIYA AI VIDEO BUSINESS — ENGINE ALUR KERJA 13 AI AGENT
+    //     Script terpisah: kode lama tidak dibangun ulang, hanya disambungkan
+    //     lewat beberapa titik hook bertanda [WORKFLOW].
+    // =========================================================================
+
+    // ---------- 13.1 Konstanta & batas keamanan pemakaian API ----------
+    const WF_STORAGE_KEY = 'seiya-workflow-v1';
+    const WF_CALL_TIMEOUT_MS = 90000;      // batas waktu satu permintaan AI
+    const WF_MIN_GAP_MS = 1500;            // jeda minimum antar permintaan (rate limit sisi klien)
+    const WF_MAX_CALLS_PER_BATCH = 120;    // pagar pengaman agar tidak ada loop permintaan tanpa kendali
+    const WF_MAX_AUTO_REVISIONS = 1;       // revisi otomatis per video sebelum diteruskan ke Owner dengan catatan
+    const WF_DAILY_TARGET = 5;
+    const WF_MAX_ON_BREAK = 2;             // maksimal agen istirahat bersamaan agar kantor tetap jalan
+
+    // Pemetaan 13 peran alur kerja ke karakter 3D yang sudah ada (tanpa mengubah bangunan/ruangan)
+    const WF_ROLES = [
+      { key: 'manager', agentId: 'ai-manager', title: 'AI Manager', room: 'RUANG AI HUB (Ruang Manajer)', work: 'Reviewing',
+        duties: 'Mengelola operasional, menerima target produksi dari Owner, membagi tugas ke 12 Specialist Agent, mengawasi progres dan tenggat, memimpin rapat, mengevaluasi hasil, meminta revisi, melapor ke Owner, dan meminta persetujuan Owner untuk SETIAP video sebelum publikasi.' },
+      { key: 'research', agentId: 'hub-1', title: 'Research & Trend Agent', room: 'RUANG AI HUB (Riset)', work: 'Researching',
+        duties: 'Meneliti tren video, mengidentifikasi topik potensial, menganalisis kompetitor dan audiens, menyusun laporan riset.' },
+      { key: 'strategist', agentId: 'vid-3', title: 'Content Strategist Agent', room: 'CREATIVE TEAM (Strategi)', work: 'Thinking',
+        duties: 'Mengembangkan ide konten, menentukan konsep dan format video, menyusun strategi konten harian, menentukan pembagian video pendek dan panjang.' },
+      { key: 'script', agentId: 'vid-2', title: 'Scriptwriter Agent', room: 'CREATIVE TEAM (Scriptwriting)', work: 'Working',
+        duties: 'Membuat naskah video, menulis narasi/dialog/hook, menyusun struktur pembukaan-isi-penutup, memperbaiki naskah berdasarkan evaluasi.' },
+      { key: 'producer', agentId: 'vid-1', title: 'Video Producer Agent', room: 'STUDIO VIDEO (Production)', work: 'Reviewing',
+        duties: 'Mengelola proses produksi, menentukan kebutuhan aset, mengatur urutan produksi, membagi tugas ke Short/Long Video Agent, memastikan hasil sesuai brief.' },
+      { key: 'short', agentId: 'clip-1', title: 'Short Video Agent', room: 'SHORT VIDEO STUDIO', work: 'Working',
+        duties: 'Memproduksi konten video pendek: durasi, format vertikal 9:16, alur visual konten singkat.' },
+      { key: 'long', agentId: 'const-1', title: 'Long Video Agent', room: 'VIDEO EDITING ROOM (Long-form)', work: 'Working',
+        duties: 'Memproduksi konten video panjang: struktur visual dan narasi, kesinambungan cerita.' },
+      { key: 'editor', agentId: 'const-2', title: 'Video Editor Agent', room: 'VIDEO EDITING ROOM', work: 'Working',
+        duties: 'Menyunting video: transisi, potongan, tempo, sinkronisasi visual-audio, pemeriksaan hasil editing.' },
+      { key: 'graphic', agentId: 'vid-4', title: 'Graphic Designer Agent', room: 'GRAPHIC DESIGN', work: 'Working',
+        duties: 'Membuat thumbnail, ilustrasi dan elemen visual, identitas visual konten, aset grafis.' },
+      { key: 'audio', agentId: 'const-3', title: 'Voice & Audio Agent', room: 'VIDEO EDITING ROOM (Audio)', work: 'Working',
+        duties: 'Menyiapkan voice-over, mengolah audio, musik latar dan efek suara, memeriksa kualitas suara.' },
+      { key: 'seo', agentId: 'vid-5', title: 'SEO & Publishing Agent', room: 'GRAPHIC DESIGN (Publishing Desk)', work: 'Working',
+        duties: 'Menyiapkan judul, deskripsi, tag, metadata, jadwal publikasi, dan materi publikasi untuk diperiksa Owner.' },
+      { key: 'marketing', agentId: 'hub-2', title: 'Marketing & Affiliate Agent', room: 'MARKETING & DISTRIBUTION', work: 'Working',
+        duties: 'Meneliti peluang affiliate, menganalisis produk relevan, menyusun strategi pemasaran, menghubungkan konten dengan peluang pendapatan.' },
+      { key: 'analytics', agentId: 'clip-2', title: 'Analytics & Finance Agent', room: 'SHORT VIDEO STUDIO (Analytics Desk)', work: 'Researching',
+        duties: 'Menganalisis performa video, menghitung estimasi pendapatan, mengukur performa konten, membuat laporan keuangan dan evaluasi bisnis.' }
+    ];
+
+    const WF_ACT = {
+      Idle:        { icon: '🪑', label: 'Idle',        cls: 'bg-slate-700/90 text-slate-100' },
+      Working:     { icon: '⌨️', label: 'Working',     cls: 'bg-sky-500/90 text-white' },
+      Researching: { icon: '🔎', label: 'Researching', cls: 'bg-cyan-400/90 text-slate-950' },
+      Thinking:    { icon: '💭', label: 'Thinking',    cls: 'bg-indigo-500/90 text-white' },
+      Discussing:  { icon: '🗣️', label: 'Discussing',  cls: 'bg-fuchsia-500/90 text-white' },
+      Meeting:     { icon: '📋', label: 'Meeting',     cls: 'bg-violet-500/90 text-white' },
+      Walking:     { icon: '🚶', label: 'Walking',     cls: 'bg-slate-600/90 text-white' },
+      Reviewing:   { icon: '🧐', label: 'Reviewing',   cls: 'bg-amber-400/90 text-slate-950' },
+      Revising:    { icon: '✏️', label: 'Revising',    cls: 'bg-orange-500/90 text-white' },
+      Completed:   { icon: '✅', label: 'Completed',   cls: 'bg-emerald-400/90 text-slate-950' },
+      Break:       { icon: '☕', label: 'Break',       cls: 'bg-yellow-200/90 text-slate-900' },
+      Returning:   { icon: '↩️', label: 'Returning',   cls: 'bg-teal-500/90 text-white' },
+      Error:       { icon: '⚠️', label: 'Error',       cls: 'bg-rose-600/90 text-white' }
+    };
+    const WF_WORKING_ACTS = ['Working', 'Researching', 'Thinking', 'Reviewing', 'Revising'];
+
+    const WF_VSTATUS = {
+      'queued':          ['Antre', 'bg-slate-600 text-white'],
+      'in-progress':     ['Produksi', 'bg-sky-500 text-white'],
+      'revising':        ['Revisi Internal', 'bg-orange-500 text-white'],
+      'owner-revision':  ['Revisi dari Owner', 'bg-orange-500 text-white'],
+      'awaiting-owner':  ['MENUNGGU PERSETUJUAN OWNER', 'bg-amber-400 text-slate-950'],
+      'approved':        ['Disetujui • Siap Publikasi', 'bg-emerald-400 text-slate-950'],
+      'published':       ['Dipublikasikan (dikonfirmasi Owner)', 'bg-emerald-700 text-white'],
+      'cancelled':       ['Dibatalkan', 'bg-slate-700 text-slate-300']
+    };
+    const WF_WORKING_VSTATUS = ['queued', 'in-progress', 'revising', 'owner-revision'];
+
+    const WF_STEP_TITLES = {
+      script: 'Naskah', production: 'Rencana Produksi', format: 'Produksi Video (shot list / storyboard)',
+      audio: 'Voice-over & Audio', graphic: 'Thumbnail & Aset Grafis', edit: 'Rencana Penyuntingan (EDL)',
+      qc: 'QC Produksi', evaluate: 'Evaluasi AI Manager', seo: 'SEO & Metadata',
+      marketing: 'Promosi & Affiliate', final: 'Ringkasan Akhir AI Manager'
+    };
+
+    // Agen yang boleh diminta revisi → langkah yang hasilnya diganti
+    const WF_REVISE_MAP = {
+      script: { role: 'script', step: 'script' }, producer: { role: 'producer', step: 'production' },
+      production: { role: 'producer', step: 'production' }, audio: { role: 'audio', step: 'audio' },
+      graphic: { role: 'graphic', step: 'graphic' }, editor: { role: 'editor', step: 'edit' },
+      short: { role: 'short', step: 'format' }, long: { role: 'long', step: 'format' },
+      seo: { role: 'seo', step: 'seo' }, marketing: { role: 'marketing', step: 'marketing' }
+    };
+
+    function wfFmtRole(v) { return v.format === 'long' ? 'long' : 'short'; }
+    function wfFmtLabel(v) { return v.format === 'long' ? 'video panjang' : 'video pendek (vertikal 9:16)'; }
+
+    // Definisi langkah produksi per video (Tahap 2–5). Setiap langkah = satu pemanggilan AI sungguhan.
+    const WF_VIDEO_STEPS = [
+      { key: 'script', label: 'Penulisan naskah', to: 'script', from: 'strategist', activity: 'Working',
+        task: v => `Tulis naskah lengkap Video ${v.no} "${v.title}" (${wfFmtLabel(v)}). Wajib: HOOK 3 detik pertama, pembukaan, isi, penutup + CTA, narasi/dialog per segmen dengan estimasi durasi tiap segmen.`,
+        ctx: v => `KONSEP VIDEO ${v.no} — ${v.title}:\n${v.concept}` },
+      { key: 'production', label: 'Rencana produksi', to: 'producer', from: 'script', activity: 'Reviewing',
+        task: v => `Periksa naskah Video ${v.no} dan susun rencana produksi: kebutuhan aset (visual/footage/AI generate, audio, grafis), urutan produksi, pembagian tugas, risiko. Tentukan dikerjakan Short Video Agent atau Long Video Agent. BARIS PERTAMA wajib: "JALUR: PENDEK" atau "JALUR: PANJANG".`,
+        ctx: v => wfCtx(v, ['script'], 3500, `KONSEP:\n${v.concept}`) },
+      { key: 'format', label: 'Produksi video (shot list / storyboard)', to: v => wfFmtRole(v), from: 'producer', activity: 'Working',
+        task: v => v.format === 'long'
+          ? `Susun rancangan produksi VIDEO PANJANG Video ${v.no}: struktur bab/segmen, visual per segmen, B-roll, transisi naratif, kesinambungan cerita, estimasi durasi.`
+          : `Susun rancangan produksi VIDEO PENDEK Video ${v.no}: format vertikal 9:16, durasi, shot list per detik, teks layar, pacing, loop/ending.`,
+        ctx: v => wfCtx(v, ['script', 'production'], 2600) },
+      { key: 'audio', label: 'Voice-over & audio', to: 'audio', from: 'producer', activity: 'Working',
+        task: v => `Siapkan paket audio Video ${v.no}: naskah voice-over final siap rekam/TTS (penanda jeda & penekanan), karakter suara, rekomendasi musik latar (mood, tempo, jenis lisensi), daftar efek suara per segmen, target loudness.`,
+        ctx: v => wfCtx(v, ['script', 'production'], 2400) },
+      { key: 'graphic', label: 'Thumbnail & aset grafis', to: 'graphic', from: 'producer', activity: 'Working',
+        task: v => `Buat brief visual Video ${v.no}: 2 konsep thumbnail (komposisi, teks maks 5 kata, warna, objek/ekspresi utama) + prompt gambar AI untuk tiap konsep, daftar aset grafis/overlay/lower-third, panduan identitas visual.`,
+        ctx: v => wfCtx(v, ['production'], 2400, `KONSEP:\n${v.concept}`) },
+      { key: 'edit', label: 'Rencana penyuntingan (EDL)', to: 'editor', from: v => wfFmtRole(v), activity: 'Working',
+        task: v => `Satukan semua elemen Video ${v.no} menjadi rencana penyuntingan rinci (EDL): urutan klip per timecode, potongan, transisi, tempo, sinkronisasi VO–musik–SFX, penempatan grafis, subtitle, dan checklist pemeriksaan hasil edit.`,
+        ctx: v => wfCtx(v, ['format', 'audio', 'graphic'], 2200) },
+      { key: 'qc', label: 'QC produksi', to: 'producer', from: 'editor', activity: 'Reviewing',
+        task: v => `Lakukan QC paket Video ${v.no} terhadap konsep & brief: naskah, rencana produksi, audio (kualitas suara), grafis/thumbnail, dan EDL. Tulis temuan & perbaikan konkret. BARIS TERAKHIR wajib: "QC: LULUS" atau "QC: PERLU REVISI".`,
+        ctx: v => wfCtx(v, ['script', 'production', 'format', 'audio', 'graphic', 'edit'], 1300) },
+      { key: 'evaluate', label: 'Evaluasi AI Manager', to: 'manager', from: 'producer', activity: 'Reviewing', meeting: ['manager', 'producer', 'editor'],
+        task: v => `Evaluasi keseluruhan Video ${v.no} "${v.title}". Putuskan layak lanjut ke SEO & persetujuan Owner atau perlu revisi. BARIS PERTAMA wajib salah satu:\n"KEPUTUSAN: LULUS"\natau\n"KEPUTUSAN: REVISI | AGEN: <script|producer|short|long|audio|graphic|editor> | CATATAN: <perbaikan spesifik>"`,
+        ctx: v => wfCtx(v, ['qc', 'edit', 'script'], 2000, `KONSEP:\n${v.concept}`) },
+      { key: 'seo', label: 'SEO & metadata', to: 'seo', from: 'manager', activity: 'Working',
+        task: v => `Siapkan materi publikasi Video ${v.no} untuk DIPERIKSA OWNER: 3 opsi judul, deskripsi, tag/hashtag, kategori, rekomendasi jadwal unggah, metadata per platform. JANGAN menyatakan video sudah dipublikasikan.`,
+        ctx: v => wfCtx(v, ['script', 'graphic'], 1800, `KONSEP:\n${v.concept}`) },
+      { key: 'marketing', label: 'Strategi promosi & affiliate', to: 'marketing', from: 'seo', activity: 'Working',
+        task: v => `Susun strategi promosi lintas platform dan peluang affiliate untuk Video ${v.no}: kategori produk relevan, integrasi natural di video, CTA, disclosure affiliate. Tandai semua angka sebagai ESTIMASI.`,
+        ctx: v => wfCtx(v, ['seo'], 2200, `KONSEP:\n${v.concept}`) },
+      { key: 'final', label: 'Pemeriksaan kelengkapan akhir', to: 'manager', from: 'marketing', activity: 'Reviewing',
+        task: v => `Periksa kelengkapan paket Video ${v.no} (naskah, produksi, audio, grafis, EDL, QC, SEO, marketing). Tulis ringkasan eksekutif untuk Owner: isi paket, risiko, hal yang perlu diputuskan Owner. BARIS TERAKHIR wajib: "STATUS: SIAP DIPERIKSA OWNER" atau "STATUS: BELUM LENGKAP | KEKURANGAN: ...".`,
+        ctx: v => wfCtx(v, ['script', 'production', 'format', 'audio', 'graphic', 'edit', 'qc', 'evaluate', 'seo', 'marketing'], 750) }
+    ];
+    function wfStepIndex(key) { return WF_VIDEO_STEPS.findIndex(s => s.key === key); }
+    function wfResolve(x, v) { return typeof x === 'function' ? x(v) : x; }
+
+    const WF_START_RE = /\bkerjakan\s+(?:(?:video|videonya|konten)\s+)?(?:tersebut|itu|ini|sekarang)\b|\bkerjakan\s+videonya\b|^\s*kerjakan\s*[.!]*\s*$/i;
+    const WF_NEGATION_RE = /\b(jangan|belum|tunda|nanti\s+dulu|tidak\s+usah)\b[^.!?\n]{0,25}\bkerjakan\b/i;
+    const WF_OK_RE = /^\s*(ok|oke|okay|okey|okee)\s*[.!,]*\s*(siap|lanjut|kerjakan|gas|mulai|go)?\s*[.!]*\s*$/i;
+    const WF_READY_Q_RE = /apakah\s+(sudah\s+)?siap\s+saya\s+kerjakan/i;
+
+    // ---------- 13.2 State management terpusat ----------
+    const WF = {
+      ready: false,
+      phase: 'discussing',          // discussing | awaiting-confirmation | executing | paused
+      running: false,
+      pauseRequested: false,
+      batch: null,
+      batches: [],
+      videos: [],
+      messages: [],                 // log komunikasi AI: pengirim, penerima, konteks, waktu, hasil
+      discussions: [],              // riwayat diskusi & rapat
+      managerChat: [],              // riwayat diskusi Owner ↔ AI Manager
+      reports: [],
+      meetings: {},
+      agents: {},
+      byId: {},
+      settings: { batchSize: 5, autoBreak: true, smokeAnim: false },
+      callsThisBatch: 0,
+      lastCallAt: 0,
+      lastError: null,
+      waitingFor: null,
+      reportBusy: false,
+      chatChain: Promise.resolve(),
+      nextBreakCheck: 0,
+      lastScreenAt: 0,
+      lastUiAt: 0,
+      tmpVec: new THREE.Vector3(),
+      ui: { tab: 'videos', dirty: true, drafts: {} }
+    };
+
+    // ---------- 13.3 Utilitas ----------
+    function wfSleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+    function wfClip(t, n) { t = String(t == null ? '' : t); return t.length > n ? t.slice(0, n) + '…' : t; }
+    function wfUid(p) { return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+    function wfEsc(s) { return escapeHtmlSafe(s).replace(/"/g, '&quot;'); }
+    function wfNowLabel() {
+      try {
+        return new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })
+          .format(new Date()).replace(/\./g, ':');
+      } catch (_) { return new Date().toTimeString().slice(0, 8); }
+    }
+    function wfTodayKey() {
+      try {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      } catch (_) { return new Date().toISOString().slice(0, 10); }
+    }
+    function wfAct(icon, title, meta) { addActivity(icon, title, `${wfNowLabel()} WIB • ${meta || ''}`); }
+    function wfLog(actor, summary) {
+      commandHistoryLogs.unshift({ time: wfNowLabel().slice(0, 5), actor, summary });
+      if (commandHistoryLogs.length > 80) commandHistoryLogs.length = 80;
+    }
+    function wfAgentList() { return Object.values(WF.agents); }
+    function wfAgentName(key) { if (key === 'owner') return 'SuperSEIYA'; const a = WF.agents[key]; return a ? a.name : key; }
+    function wfAgentTitle(key) { if (key === 'owner') return 'Owner'; const a = WF.agents[key]; return a ? a.role.title : ''; }
+    function wfMarkDirty() { WF.ui.dirty = true; }
+    function wfOwnerSceneActive() { return currentSimMode === 'all-meeting' || currentSimMode === 'delegation-meeting' || currentSimMode === 'lounge'; }
+    function wfIsAgentBusy(agentId) {
+      const a = WF.byId[agentId];
+      return !!(a && (a.tasks > 0 || a.visit || a.meeting || a.brk));
+    }
+    function wfPausedSignal() { const e = new Error('Dijeda'); e.wfPaused = true; return e; }
+    function wfCtx(v, keys, per, prefix) {
+      const parts = prefix ? [prefix] : [];
+      keys.forEach(k => { if (v.outputs[k]) parts.push(`=== ${WF_STEP_TITLES[k]} ===\n${wfClip(v.outputs[k], per)}`); });
+      return parts.join('\n\n');
+    }
+    function wfHasPendingWork() {
+      return WF.batches.some(b => b.status === 'planning') || WF.videos.some(v => WF_WORKING_VSTATUS.includes(v.status));
+    }
+    let wfRightPanelTimer = null;
+    function wfRequestRightPanel() {
+      if (wfRightPanelTimer) return;
+      wfRightPanelTimer = setTimeout(() => { wfRightPanelTimer = null; renderRightPanel(); }, 500);
+    }
+
+    // ---------- 13.4 Status per agen (tugas, visual, riwayat) ----------
+    function wfAgentHistory(a, text) {
+      a.history.unshift({ time: wfNowLabel(), text });
+      if (a.history.length > 20) a.history.length = 20;
+    }
+    function wfSendHome(a) {
+      const d = a.ent.data;
+      if (d.manualBreak || wfOwnerSceneActive()) return;   // keputusan Owner selalu didahulukan
+      a.ent.targetPos.set(d.workPos.x, 0.18, d.workPos.z);
+      a.returning = true;
+    }
+    function wfClaimFromRandomAction(a) {
+      const d = a.ent.data;
+      if (d.activeRandomAction && d.activeRandomAction !== 'wf-break') {
+        if (d.activeRandomAction === 'quick-lounge') releaseLoungeSeat(d.id);
+        d.activeRandomAction = null;
+      }
+    }
+    function wfAgentStartTask(a, label, activity, videoId) {
+      a.tasks += 1;
+      a.taskState = 'processing';
+      a.taskLabel = label;
+      a.taskActivity = activity || a.role.work;
+      a.videoId = videoId || null;
+      a.lastError = '';
+      a.ent.data.task = `${label} — sedang diproses AI`;
+      wfClaimFromRandomAction(a);
+      if (a.brk) wfEndBreak(a, 'menerima tugas baru');
+      if (a.visit && a.visit.phase === 'going') wfCancelVisit(a, 'menerima tugas baru');
+      if (!a.meeting && !a.visit) wfSendHome(a);
+      wfAgentHistory(a, `Mulai: ${label}`);
+      wfMarkDirty();
+    }
+    function wfAgentFinishTask(a, ok, info) {
+      a.tasks = Math.max(0, a.tasks - 1);
+      if (ok) {
+        a.done += 1;
+        a.lastResult = info;
+        a.taskState = a.tasks > 0 ? 'processing' : 'done';
+        a.flash = 'Completed';
+        a.flashUntil = Date.now() + 3500;
+        a.ent.data.task = `Selesai: ${a.taskLabel}`;
+        wfAgentHistory(a, `Selesai: ${a.taskLabel}`);
+      } else {
+        a.failed += 1;
+        a.lastError = info;
+        a.taskState = 'error';
+        a.flash = 'Error';
+        a.flashUntil = Date.now() + 4000;
+        a.ent.data.task = `Gagal: ${a.taskLabel} — ${info}`;
+        wfAgentHistory(a, `Gagal: ${a.taskLabel} (${info})`);
+      }
+      a.idleSince = Date.now();
+      wfMarkDirty();
+    }
+
+    // ---------- 13.5 Koneksi AI sungguhan via /api/chat (server-side, tanpa API key di browser) ----------
+    function wfExtractText(data) {
+      if (typeof data === 'string') return data.trim();
+      if (!data || typeof data !== 'object') return '';
+      if (data.error && !data.reply && !data.transcript) throw new Error(wfClip(String(data.error.message || data.error), 200));
+      for (const k of ['reply', 'text', 'content', 'output', 'result', 'answer', 'fullDocument']) {
+        if (typeof data[k] === 'string' && data[k].trim()) return data[k].trim();
+      }
+      if (Array.isArray(data.transcript) && data.transcript.length) {
+        if (!WF.legacyWarned) {
+          WF.legacyWarned = true;
+          wfAct('ℹ️', 'Format respons /api/chat lama terdeteksi', 'Backend mengembalikan transkrip multi-agen; disarankan menambah mode "workflow-agent" di api/chat.js');
+        }
+        return data.transcript.map(t => (t && t.message) ? String(t.message) : '').filter(Boolean).join('\n\n').trim();
+      }
+      if (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) return String(data.choices[0].message.content).trim();
+      return '';
+    }
+
+    async function wfApiRequest(promptText, meta) {
+      // Reservasi slot waktu agar permintaan paralel (chat + pipeline) tetap berjarak
+      const slot = Math.max(Date.now(), WF.lastCallAt + WF_MIN_GAP_MS);
+      WF.lastCallAt = slot;
+      if (slot > Date.now()) await wfSleep(slot - Date.now());
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), WF_CALL_TIMEOUT_MS);
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            message: promptText,
+            sender: meta.senderName || 'Maximus',
+            divisionHint: 'workflow',
+            mode: meta.mode || 'workflow-agent',
+            agentId: meta.agentId || null,
+            agentRole: meta.agentRole || null,
+            history: []
+          })
+        });
+        if (!res.ok) {
+          let detail = '';
+          try { detail = (await res.text()).slice(0, 160); } catch (_) {}
+          setAIConnectionUI(false, `HTTP ${res.status}`);
+          throw new Error(`HTTP ${res.status}${detail ? ' — ' + detail : ''}`);
+        }
+        let data;
+        try { data = await res.json(); } catch (_) { throw new Error('Respons /api/chat bukan JSON yang valid'); }
+        const text = wfExtractText(data);
+        if (!text) throw new Error('Respons AI kosong');
+        setAIConnectionUI(true);
+        return text;
+      } catch (err) {
+        if (err && err.name === 'AbortError') throw new Error(`Timeout ${WF_CALL_TIMEOUT_MS / 1000} detik tanpa jawaban AI`);
+        if (err instanceof TypeError) {
+          setAIConnectionUI(false, 'Koneksi /api/chat terputus');
+          throw new Error('Tidak dapat terhubung ke /api/chat');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function wfComposeAgentPrompt(to, fromKey, taskText, contextText, outputFormat, brief) {
+      return [
+        '[MODE: WORKFLOW AGENT — SEIYA AI VIDEO BUSINESS]',
+        `Kamu adalah ${to.name}, ${to.role.title} di SEIYA AI Video Business, perusahaan produksi video berbasis AI.`,
+        `Tanggung jawabmu: ${to.role.duties}`,
+        `Instruksi ini dikirim oleh ${wfAgentName(fromKey)} (${wfAgentTitle(fromKey)}).`,
+        '',
+        'ATURAN:',
+        '- Jawab HANYA sebagai dirimu sendiri. Jangan menulis percakapan atau transkrip agen lain.',
+        '- Gunakan Bahasa Indonesia yang lugas, konkret, dan siap dipakai tim.',
+        '- Hasilmu adalah dokumen kerja teks. Jangan mengaku sudah merender, mengunggah, atau mempublikasikan video.',
+        '- Jangan mengarang data nyata (views, pendapatan, statistik platform). Angka apa pun wajib ditandai ESTIMASI/ASUMSI.',
+        '- Publikasi apa pun wajib menunggu persetujuan Owner (SuperSEIYA).',
+        brief ? `\nBRIEF PRODUKSI (disetujui Owner):\n${wfClip(brief, 2000)}` : '',
+        contextText ? `\nKONTEKS / HASIL KERJA AGEN LAIN:\n${wfClip(contextText, 9000)}` : '',
+        `\nTUGAS:\n${taskText}`,
+        outputFormat ? `\nFORMAT JAWABAN:\n${outputFormat}` : ''
+      ].filter(s => s !== '').join('\n');
+    }
+
+    async function wfWaitAgentAvailable(a) {
+      let notified = false;
+      while (a.ent.data.manualBreak) {
+        if (WF.pauseRequested) throw wfPausedSignal();
+        if (!notified) {
+          notified = true;
+          WF.waitingFor = a.key;
+          wfMarkDirty();
+          appendChat('Maximus', `Tugas untuk ${a.name} tertunda karena ${a.name} sedang diistirahatkan Owner. Pekerjaan lanjut otomatis setelah ${a.name} dikembalikan bekerja.`);
+        }
+        await wfSleep(1500);
+      }
+      if (WF.waitingFor === a.key) { WF.waitingFor = null; wfMarkDirty(); }
+    }
+
+    // Satu tugas = satu pesan AI tercatat (pengirim, penerima, konteks, waktu, hasil)
+    async function wfRunAgentTask(opt) {
+      const to = WF.agents[opt.toKey];
+      if (!to) throw new Error(`Agen ${opt.toKey} tidak ditemukan`);
+      await wfWaitAgentAvailable(to);
+      if (opt.countBudget) {
+        if (WF.callsThisBatch >= WF_MAX_CALLS_PER_BATCH) {
+          throw new Error(`Batas ${WF_MAX_CALLS_PER_BATCH} pemanggilan AI per batch tercapai (pengaman biaya API)`);
+        }
+        WF.callsThisBatch += 1;
+      }
+      const msg = {
+        id: wfUid('msg'), ts: Date.now(), time: wfNowLabel(), from: opt.fromKey, to: to.key,
+        videoId: opt.videoId || null, videoNo: opt.videoNo || null, stepKey: opt.stepKey || null,
+        context: opt.stepLabel, task: wfClip(opt.taskText, 500), status: 'processing', result: '', error: '', ms: 0
+      };
+      WF.messages.unshift(msg);
+      if (WF.messages.length > 200) WF.messages.length = 200;
+
+      wfAgentStartTask(to, opt.stepLabel, opt.activity, opt.videoId);
+      if (opt.fromKey !== to.key && WF.agents[opt.fromKey]) {
+        wfVisualHandoff(opt.fromKey, to.key, opt.stepLabel, opt.handoffSummary || wfClip(opt.contextText, 320));
+      }
+      setAgentSpeechBubble(to.ent.data.id, `Mengerjakan: ${wfClip(opt.stepLabel, 48)}…`, 5);
+
+      const prompt = wfComposeAgentPrompt(to, opt.fromKey, opt.taskText, opt.contextText, opt.outputFormat, opt.brief);
+      const t0 = Date.now();
+      try {
+        const text = await wfApiRequest(prompt, { agentId: to.role.agentId, agentRole: to.role.title, senderName: wfAgentName(opt.fromKey) });
+        msg.status = 'done';
+        msg.result = text;
+        msg.ms = Date.now() - t0;
+        wfAgentFinishTask(to, true, text);
+        setAgentSpeechBubble(to.ent.data.id, `✓ ${wfClip(opt.stepLabel, 48)} selesai`, 4);
+        return text;
+      } catch (err) {
+        msg.status = 'failed';
+        msg.error = err.message || String(err);
+        msg.ms = Date.now() - t0;
+        wfAgentFinishTask(to, false, msg.error);
+        setAgentSpeechBubble(to.ent.data.id, `⚠️ Gagal: ${wfClip(msg.error, 50)}`, 6);
+        throw err;
+      } finally {
+        wfMarkDirty();
+        wfSaveState();
+      }
+    }
+
+    // ---------- 13.6 Diskusi Owner ↔ AI Manager (seperti asisten chat) ----------
+    function wfHandleOwnerChat(msg, sender) {
+      if (sender !== 'SuperSEIYA') {
+        appendChat('Sistem', 'Hanya Owner (SuperSEIYA) yang dapat memberi perintah produksi.');
+        return Promise.resolve();
+      }
+      const wantsStart = WF_START_RE.test(msg) && !WF_NEGATION_RE.test(msg);
+      const saysOk = WF.phase === 'awaiting-confirmation' && WF_OK_RE.test(msg);
+      if (wantsStart || saysOk) {
+        WF.managerChat.push({ role: 'owner', text: msg, time: wfNowLabel() });
+        return wfStartProduction(msg);
+      }
+      if (WF.phase === 'awaiting-confirmation') { WF.phase = 'discussing'; wfRenderPhaseUI(); }
+      // Antrekan agar jawaban Maximus berurutan walau Owner mengetik cepat
+      WF.chatChain = WF.chatChain.then(() => wfManagerConverse(msg)).catch(() => {});
+      return WF.chatChain;
+    }
+
+    function wfOpsSummary() {
+      const c = wfCounts();
+      const lines = [
+        `Fase sistem: ${WF.phase}`,
+        `Agen: bekerja ${c.work}, diskusi/rapat ${c.disc}, istirahat ${c.brk}, idle ${c.idle}, error ${c.err}`,
+        `Video: dalam produksi ${c.vprod}, menunggu persetujuan Owner ${c.vwait}, disetujui total ${c.vok}, disetujui hari ini ${c.okToday}/${WF_DAILY_TARGET}`
+      ];
+      if (WF.batch) lines.push(`Batch aktif: ${WF.batch.targetCount} video, status ${WF.batch.status}`);
+      WF.videos.slice(-10).forEach(v => {
+        const st = (WF_VSTATUS[v.status] || [v.status])[0];
+        const step = WF_VIDEO_STEPS[v.stepIdx];
+        lines.push(`- Video ${v.no} "${v.title}" [${st}]${WF_WORKING_VSTATUS.includes(v.status) && step ? ' tahap: ' + step.label : ''}${v.error ? ' ERROR: ' + v.error : ''}${v.publishUrl ? ' link: ' + v.publishUrl : ''}`);
+      });
+      if (WF.lastError) lines.push(`Kendala terakhir: ${WF.lastError.message}`);
+      return lines.join('\n');
+    }
+
+    function wfComposeManagerChatPrompt() {
+      const team = WF_ROLES.filter(r => r.key !== 'manager').map(r => `${wfAgentName(r.key)} (${r.title})`).join(', ');
+      const hist = WF.managerChat.slice(-12).map(t => `${t.role === 'owner' ? 'OWNER' : 'MAXIMUS'}: ${wfClip(t.text, 900)}`).join('\n');
+      const executing = WF.phase === 'executing' || WF.phase === 'paused';
+      return [
+        '[MODE: MANAGER CHAT — diskusi langsung dengan Owner]',
+        'Kamu adalah Maximus, AI Manager SEIYA AI Video Business. Kamu berdiskusi langsung dengan Owner (SuperSEIYA) seperti asisten AI percakapan.',
+        `Timmu (12 Specialist Agent): ${team}.`,
+        '',
+        'ATURAN:',
+        '- Pahami kebutuhan video Owner: topik, tujuan, audiens, platform, format pendek/panjang, durasi, gaya, jumlah video, tenggat.',
+        '- Ajukan pertanyaan klarifikasi bila perlu. Beri saran yang jujur dan kritis, bukan sekadar setuju.',
+        '- JANGAN memerintahkan agen lain dan JANGAN mengklaim pekerjaan sudah dimulai atau selesai. Produksi hanya dimulai sistem setelah Owner mengucapkan "kerjakan" atau menjawab "ok".',
+        executing
+          ? '- Batch produksi sedang berjalan/dijeda. Untuk pertanyaan progres, jawab HANYA berdasarkan STATUS SISTEM di bawah; jangan mengarang progres.'
+          : '- Bila brief sudah cukup jelas, rangkum singkat lalu AKHIRI jawaban dengan kalimat persis: "Apakah sudah siap saya kerjakan?"',
+        '- Jawab sebagai Maximus saja, dalam Bahasa Indonesia, ringkas.',
+        '',
+        `STATUS SISTEM:\n${wfOpsSummary()}`,
+        `Pengaturan batch: ${WF.settings.batchSize} video (target harian ${WF_DAILY_TARGET} video).`,
+        '',
+        `RIWAYAT DISKUSI (terbaru di bawah):\n${hist}`,
+        '',
+        'Balas pesan terbaru Owner sebagai Maximus:'
+      ].join('\n');
+    }
+
+    async function wfManagerConverse(ownerText) {
+      WF.managerChat.push({ role: 'owner', text: ownerText, time: wfNowLabel() });
+      if (WF.managerChat.length > 40) WF.managerChat.splice(0, WF.managerChat.length - 40);
+      const mgr = WF.agents.manager;
+      if (mgr) mgr.chatThinking = true;
+      setAgentSpeechBubble('ai-manager', 'Sedang memikirkan jawaban…', 12);
+      const msg = {
+        id: wfUid('msg'), ts: Date.now(), time: wfNowLabel(), from: 'owner', to: 'manager', videoId: null,
+        stepKey: 'chat', context: 'Diskusi Owner ↔ AI Manager', task: wfClip(ownerText, 500), status: 'processing', result: '', error: '', ms: 0
+      };
+      WF.messages.unshift(msg);
+      wfMarkDirty();
+      const t0 = Date.now();
+      try {
+        const reply = await wfApiRequest(wfComposeManagerChatPrompt(), { mode: 'manager-chat', agentId: 'ai-manager', agentRole: 'AI Manager', senderName: 'SuperSEIYA' });
+        msg.status = 'done'; msg.result = reply; msg.ms = Date.now() - t0;
+        WF.managerChat.push({ role: 'manager', text: reply, time: wfNowLabel() });
+        appendChat('Maximus', reply);
+        setAgentSpeechBubble('ai-manager', wfClip(reply, 72), 6);
+        if (WF.phase === 'discussing' && WF_READY_Q_RE.test(reply)) {
+          WF.phase = 'awaiting-confirmation';
+          wfAct('❓', 'Maximus menunggu konfirmasi Owner', 'Jawab "ok" untuk memulai produksi');
+        }
+      } catch (err) {
+        msg.status = 'failed'; msg.error = err.message; msg.ms = Date.now() - t0;
+        appendChat('Maximus', `⚠️ AI tidak merespons (${err.message}). Pesan Anda belum diproses — tidak ada jawaban yang dibuat-buat.`);
+      } finally {
+        if (mgr) mgr.chatThinking = false;
+        wfRenderPhaseUI();
+        wfMarkDirty();
+        wfSaveState();
+      }
+    }
+
+    // ---------- 13.7 Mulai produksi (hanya setelah "kerjakan" atau "ok") ----------
+    async function wfStartProduction(triggerText) {
+      const auth = getActiveAuthorityActor();
+      if (!auth.allowed) return;
+      if (WF.running) { appendChat('Maximus', 'Batch produksi masih berjalan. Pantau progresnya di panel 🎬 Produksi.'); return; }
+      if (wfHasPendingWork()) {
+        appendChat('Maximus', 'Masih ada pekerjaan batch sebelumnya yang belum selesai. Klik ▶ Lanjutkan di panel 🎬 Produksi, atau ⛔ Batalkan Batch dulu sebelum memulai batch baru.');
+        return;
+      }
+      const ownerTurns = WF.managerChat.filter(t => t.role === 'owner' && t.text !== triggerText);
+      if (!ownerTurns.length) {
+        appendChat('Maximus', 'Kita belum mendiskusikan brief videonya. Ceritakan dulu video seperti apa yang ingin dibuat, lalu ucapkan "kerjakan video tersebut".');
+        return;
+      }
+      if (!isAIConnected) await checkAIConnectionStatus(false);
+      if (!isAIConnected) {
+        appendChat('Maximus', 'SIMULATION MODE: backend AI (/api/chat) tidak terhubung, jadi produksi TIDAK dimulai. Saya tidak akan membuat hasil kerja palsu. Pastikan server AI aktif lalu ucapkan "kerjakan" lagi.');
+        WF.phase = 'discussing';
+        wfRenderPhaseUI();
+        return;
+      }
+      const n = Math.max(1, Math.min(5, Number(WF.settings.batchSize) || 5));
+      const b = {
+        id: wfUid('batch'), ts: Date.now(), createdAt: `${wfTodayKey()} ${wfNowLabel()}`, day: wfTodayKey(),
+        targetCount: n, status: 'planning', brief: '', error: '', idleAnnounced: false,
+        discussion: WF.managerChat.slice(-16).map(t => `${t.role === 'owner' ? 'OWNER' : 'MAXIMUS'}: ${wfClip(t.text, 1200)}`).join('\n'),
+        planning: { step: 0, research: '', concepts: '', priority: '' }
+      };
+      WF.batches.unshift(b);
+      WF.batch = b;
+      WF.callsThisBatch = 0;
+      WF.lastError = null;
+      wfLog('SuperSEIYA', `Konfirmasi produksi ("${wfClip(triggerText, 40)}") → batch ${n} video`);
+      wfAct('🎬', `Owner menyetujui mulai produksi ${n} video`, 'AI Manager menyusun brief final & membagi tugas');
+      appendChat('Maximus', `Siap, SuperSEIYA. Produksi batch ${n} video dimulai: brief final → riset → konsep → naskah → produksi → editing → QC → evaluasi → SEO & marketing → persetujuan Anda per video. Tidak ada video yang dipublikasikan tanpa persetujuan Anda.`);
+      wfRunPipeline();
+    }
+
+    // ---------- 13.8 Runner pipeline (data-driven, bisa dijeda/dilanjutkan/dipulihkan) ----------
+    async function wfRunPipeline() {
+      if (WF.running) return;
+      WF.running = true;
+      WF.pauseRequested = false;
+      WF.phase = 'executing';
+      wfRenderPhaseUI();
+      wfMarkDirty();
+      try {
+        while (!WF.pauseRequested) {
+          const did = await wfDoNextStep();
+          if (!did) break;
+          wfRenderPhaseUI();
+        }
+      } finally {
+        WF.running = false;
+        if (WF.lastError || WF.pauseRequested) {
+          WF.phase = wfHasPendingWork() ? 'paused' : 'discussing';
+        } else {
+          WF.phase = 'discussing';
+          wfOnAllWorkIdle();
+        }
+        WF.pauseRequested = false;
+        wfRenderPhaseUI();
+        wfMarkDirty();
+        wfSaveState();
+      }
+    }
+
+    async function wfDoNextStep() {
+      const b = WF.batch;
+      if (b && b.status === 'planning') {
+        try { await wfPlanningStep(b); } catch (e) { wfHandleStepError(e, { batch: b }); return false; }
+        return true;
+      }
+      const v = wfNextVideoToWork();
+      if (!v) return false;
+      try { await wfVideoStep(v); } catch (e) { wfHandleStepError(e, { video: v }); return false; }
+      return true;
+    }
+
+    function wfNextVideoToWork() {
+      const order = WF.batches.slice().reverse().map(b => b.id); // batch lama dulu
+      return WF.videos
+        .filter(v => WF_WORKING_VSTATUS.includes(v.status) && !v.error)
+        .sort((x, y) => (order.indexOf(x.batchId) - order.indexOf(y.batchId)) || (x.priority - y.priority))[0] || null;
+    }
+
+    function wfHandleStepError(err, where) {
+      if (err && err.wfPaused) return;
+      const message = (err && err.message) || String(err);
+      const label = where.video ? `Video ${where.video.no} • ${(WF_VIDEO_STEPS[where.video.stepIdx] || {}).label || 'revisi'}` : 'Perencanaan batch';
+      if (where.video) where.video.error = message;
+      if (where.batch) where.batch.error = message;
+      WF.lastError = { message, label, time: wfNowLabel() };
+      WF.pauseRequested = true;
+      wfAct('⚠️', `Error: ${label}`, message);
+      wfLog('Sistem', `Error ${label}: ${message}`);
+      appendChat('Maximus', `⚠️ Langkah "${label}" gagal: ${message}. Produksi DIJEDA dan tidak ada hasil yang dibuat-buat. Klik ▶ Lanjutkan di panel 🎬 Produksi untuk mencoba lagi.`);
+      setAgentSpeechBubble('ai-manager', 'Ada kendala, produksi dijeda.', 6);
+    }
+
+    // Tahap 1 — Perencanaan
+    function wfParseConcepts(text, n) {
+      const clean = String(text || '').replace(/\*\*/g, '').replace(/__/g, '');
+      const parts = clean.split(/^[ \t>#*_-]*VIDEO\s*#?\s*(\d+)\s*[:.)\-–—]*[ \t]*([^\n]*)$/im);
+      const out = [];
+      for (let i = 1; i + 2 < parts.length + 1; i += 3) {
+        const no = Number(parts[i]);
+        const headRest = (parts[i + 1] || '').trim();
+        const body = ((headRest ? headRest + '\n' : '') + (parts[i + 2] || '')).trim();
+        if (!no || out.some(c => c.no === no) || !body) continue;
+        const t = body.match(/JUDUL(?:\s+KERJA)?\s*[:：]\s*(.+)/i);
+        const title = wfClip((t ? t[1] : headRest || `Video ${no}`).trim(), 90);
+        const f = body.match(/FORMAT\s*[:：]\s*([^\n]+)/i);
+        const format = f && /panjang|long/i.test(f[1]) ? 'long' : 'short';
+        out.push({ no, title, format, body: wfClip(body, 2500) });
+      }
+      return out.slice(0, n);
+    }
+
+    async function wfPlanningStep(b) {
+      const p = b.planning;
+      if (p.step === 0) {
+        const text = await wfRunAgentTask({
+          toKey: 'manager', fromKey: 'owner', stepLabel: 'Menyusun brief final dari diskusi Owner', activity: 'Reviewing', countBudget: true,
+          taskText: `Susun BRIEF FINAL produksi dari diskusi dengan Owner di atas. Batch ini berisi ${b.targetCount} video. Cantumkan: tujuan, topik/tema, target audiens, platform, gaya & tone, pembagian format pendek/panjang (bila disebut Owner), batasan, dan hal yang tidak boleh dilakukan. Jangan menambah keputusan yang tidak disetujui Owner; tandai asumsi sebagai ASUMSI.`,
+          contextText: `DISKUSI OWNER ↔ MAXIMUS:\n${b.discussion}`,
+          outputFormat: 'Dokumen brief dengan subjudul, maksimal 350 kata.'
+        });
+        if (b.status === 'cancelled') return;
+        b.brief = text;
+        p.step = 1;
+        const mid = wfStartMeeting(['manager', 'research', 'strategist'], `Kickoff batch ${b.targetCount} video`, wfClip(text, 500));
+        wfEndMeeting(mid, `Brief final dibagikan. Research memulai riset; Content Strategist menyiapkan konsep.\n\n${wfClip(text, 450)}`);
+        return;
+      }
+      if (p.step === 1) {
+        const text = await wfRunAgentTask({
+          toKey: 'research', fromKey: 'manager', brief: b.brief, stepLabel: 'Riset tren & audiens', activity: 'Researching', countBudget: true,
+          taskText: 'Lakukan riset untuk brief ini: tren format & topik, sudut pandang potensial, analisis kompetitor dan audiens, peluang & risiko. Kamu tidak punya akses data platform real-time, jadi bedakan pengetahuan umum vs ASUMSI.',
+          outputFormat: 'Subjudul: Ringkasan, Tren, Topik Potensial (min. 8), Kompetitor, Audiens, Rekomendasi.'
+        });
+        if (b.status === 'cancelled') return;
+        p.research = text;
+        p.step = 2;
+        return;
+      }
+      if (p.step === 2) {
+        const n = b.targetCount;
+        const text = await wfRunAgentTask({
+          toKey: 'strategist', fromKey: 'research', brief: b.brief, stepLabel: `Menyusun ${n} konsep video`, activity: 'Thinking', countBudget: true,
+          contextText: `LAPORAN RISET (Research & Trend Agent):\n${p.research}`,
+          taskText: `Kembangkan tepat ${n} konsep video sesuai brief dan riset, termasuk pembagian video pendek/panjang.`,
+          outputFormat: `Tulis ${n} blok, tanpa tabel, dengan format PERSIS:\nVIDEO 1\nJUDUL KERJA: ...\nFORMAT: PENDEK atau PANJANG\nDURASI: ...\nPLATFORM: ...\nKONSEP: ...\nHOOK: ...\nALASAN: ...\n(lanjutkan VIDEO 2, dst.)`
+        });
+        if (b.status === 'cancelled') return;
+        const concepts = wfParseConcepts(text, n);
+        if (!concepts.length) throw new Error('Format konsep dari Content Strategist tidak bisa dibaca (blok "VIDEO 1, VIDEO 2…" tidak ditemukan)');
+        if (concepts.length < n) wfAct('ℹ️', `Konsep terbaca ${concepts.length} dari ${n}`, 'Batch diproses dengan konsep yang valid saja');
+        p.concepts = text;
+        p.parsed = concepts;
+        p.step = 3;
+        return;
+      }
+      if (p.step === 3) {
+        const concepts = p.parsed || [];
+        const text = await wfRunAgentTask({
+          toKey: 'manager', fromKey: 'strategist', brief: b.brief, stepLabel: 'Evaluasi konsep & penetapan prioritas', activity: 'Reviewing', countBudget: true,
+          contextText: `KONSEP (Content Strategist):\n${p.concepts}`,
+          taskText: `Evaluasi ${concepts.length} konsep terhadap brief & riset, lalu tetapkan prioritas produksi. BARIS PERTAMA wajib: "URUTAN: x,y,z" (nomor video dipisah koma). Lalu alasan & catatan per video.`
+        });
+        if (b.status === 'cancelled') return;
+        p.priority = text;
+        const m = text.replace(/\*\*/g, '').match(/URUTAN\s*[:：]\s*([\d,\s]+)/i);
+        const valid = concepts.map(c => c.no);
+        let order = m ? m[1].split(/[,\s]+/).map(Number).filter(x => valid.includes(x)) : [];
+        order = order.filter((x, i) => order.indexOf(x) === i);
+        valid.forEach(x => { if (!order.includes(x)) order.push(x); });
+        order.forEach((no, idx) => {
+          const c = concepts.find(x => x.no === no);
+          WF.videos.push({
+            id: wfUid('vid'), batchId: b.id, no, priority: idx + 1, title: c.title, format: c.format, concept: c.body,
+            status: 'queued', stepIdx: 0, outputs: {}, revisions: 0, revisionLog: [], flags: [], ownerNotes: [],
+            createdTs: Date.now(), createdAt: wfNowLabel(), error: '', pendingRevision: null, ownerRevision: null
+          });
+        });
+        b.status = 'production';
+        wfAct('🗂️', `${order.length} video masuk antrean produksi`, `Urutan prioritas: ${order.join(', ')}`);
+        appendChat('Maximus', `Perencanaan selesai: ${order.length} konsep disetujui internal dengan urutan prioritas ${order.join(', ')}. Tim mulai produksi per video.`);
+        return;
+      }
+    }
+
+    // Tahap 2–5 — Produksi per video
+    function wfParseVerdict(text) {
+      const t = String(text || '').replace(/\*\*/g, '');
+      const m = t.match(/KEPUTUSAN\s*[:：]\s*(LULUS|REVISI)/i);
+      if (!m) return { verdict: 'unknown' };
+      if (/LULUS/i.test(m[1])) return { verdict: 'pass' };
+      const a = t.match(/AGEN\s*[:：]\s*([a-z]+)/i);
+      const key = a && WF_REVISE_MAP[a[1].toLowerCase()] ? a[1].toLowerCase() : 'editor';
+      const c = t.match(/CATATAN\s*[:：]\s*([^\n]+)/i);
+      return { verdict: 'revise', agentKey: key, note: c ? c[1].trim() : wfClip(t, 400) };
+    }
+
+    async function wfVideoStep(v) {
+      const b = WF.batches.find(x => x.id === v.batchId) || { brief: '' };
+      if (v.status === 'queued') {
+        v.status = 'in-progress';
+        wfAct('🎞️', `Produksi Video ${v.no} dimulai`, v.title);
+      }
+      if (v.ownerRevision) { await wfOwnerRevisionStep(v, b); return; }
+      if (v.pendingRevision) {
+        const rev = v.pendingRevision;
+        await wfReviseStep(v, b, rev);
+        if (v.status === 'cancelled') return;
+        v.pendingRevision = null;
+        v.revisions += 1;
+        v.status = 'in-progress';
+        v.stepIdx = wfStepIndex('evaluate');
+        return;
+      }
+      const step = WF_VIDEO_STEPS[v.stepIdx];
+      if (!step) { wfMoveToOwnerApproval(v); return; }
+      const toKey = wfResolve(step.to, v);
+      const fromKey = wfResolve(step.from, v);
+      let meetingId = null;
+      if (step.meeting) meetingId = wfStartMeeting(step.meeting, `Evaluasi Video ${v.no}: ${wfClip(v.title, 40)}`, 'AI Manager memeriksa hasil QC bersama Producer & Editor.');
+      let text;
+      try {
+        text = await wfRunAgentTask({
+          toKey, fromKey, brief: b.brief, videoId: v.id, videoNo: v.no, stepKey: step.key, countBudget: true,
+          stepLabel: `${step.label} • Video ${v.no}`, activity: step.activity,
+          taskText: step.task(v), contextText: step.ctx(v),
+          handoffSummary: v.stepIdx > 0 ? wfClip(v.outputs[WF_VIDEO_STEPS[v.stepIdx - 1].key], 320) : wfClip(v.concept, 320)
+        });
+      } catch (e) {
+        if (meetingId) wfEndMeeting(meetingId, `Evaluasi tertunda: ${e.message}`);
+        throw e;
+      }
+      if (v.status === 'cancelled') { if (meetingId) wfEndMeeting(meetingId, 'Batch dibatalkan Owner'); return; }
+      v.outputs[step.key] = text;
+
+      if (step.key === 'production') {
+        const m = text.replace(/\*\*/g, '').match(/JALUR\s*[:：]\s*(PANJANG|PENDEK|LONG|SHORT)/i);
+        if (m) {
+          const f = /PANJANG|LONG/i.test(m[1]) ? 'long' : 'short';
+          if (f !== v.format) wfAct('🔀', `Producer menetapkan jalur Video ${v.no}`, f === 'long' ? 'Long Video Agent' : 'Short Video Agent');
+          v.format = f;
+        }
+      }
+      if (step.key === 'qc' && /QC\s*[:：]\s*PERLU\s+REVISI/i.test(text.replace(/\*\*/g, ''))) {
+        wfAct('🧐', `QC Video ${v.no}: perlu revisi`, 'Diteruskan ke evaluasi AI Manager');
+      }
+      if (step.key === 'evaluate') {
+        const verdict = wfParseVerdict(text);
+        if (meetingId) wfEndMeeting(meetingId, text);
+        if (verdict.verdict === 'revise') {
+          if (v.revisions < WF_MAX_AUTO_REVISIONS) {
+            v.pendingRevision = { agentKey: verdict.agentKey, note: verdict.note, source: 'manager' };
+            v.status = 'revising';
+            wfAct('✏️', `Video ${v.no} dikembalikan untuk revisi`, `${wfAgentName(WF_REVISE_MAP[verdict.agentKey].role)}: ${wfClip(verdict.note, 80)}`);
+            wfLog('Maximus', `Revisi Video ${v.no} → ${verdict.agentKey}: ${wfClip(verdict.note, 60)}`);
+            wfSaveState();
+            return;
+          }
+          v.flags.push(`Batas revisi otomatis tercapai; catatan Manager: ${wfClip(verdict.note, 300)}`);
+        } else if (verdict.verdict === 'unknown') {
+          v.flags.push('Format keputusan evaluasi AI Manager tidak terbaca — mohon Owner periksa catatan evaluasi.');
+        }
+      }
+      if (step.key === 'final' && /STATUS\s*[:：]\s*BELUM\s+LENGKAP/i.test(text.replace(/\*\*/g, ''))) {
+        v.flags.push('AI Manager menandai paket BELUM LENGKAP — lihat ringkasan akhir.');
+      }
+      v.stepIdx += 1;
+      if (v.stepIdx >= WF_VIDEO_STEPS.length) wfMoveToOwnerApproval(v);
+    }
+
+    async function wfReviseStep(v, b, rev) {
+      const map = WF_REVISE_MAP[rev.agentKey] || WF_REVISE_MAP.editor;
+      const roleKey = map.step === 'format' ? wfFmtRole(v) : map.role;
+      const prev = v.outputs[map.step] || '';
+      const text = await wfRunAgentTask({
+        toKey: roleKey, fromKey: 'manager', brief: b.brief, videoId: v.id, videoNo: v.no, stepKey: map.step, countBudget: true,
+        stepLabel: `Revisi ${WF_STEP_TITLES[map.step]} • Video ${v.no}`, activity: 'Revising',
+        contextText: `HASIL SEBELUMNYA:\n${wfClip(prev, 4500)}\n\nKONSEP:\n${v.concept}`,
+        taskText: `Perbaiki hasil kerjamu untuk Video ${v.no} sesuai catatan berikut, lalu tulis ulang VERSI LENGKAP yang sudah diperbaiki.\nCATATAN REVISI (${rev.source === 'owner' ? 'dari Owner via AI Manager' : 'dari AI Manager'}): ${rev.note}`,
+        handoffSummary: `Catatan revisi: ${wfClip(rev.note, 280)}`
+      });
+      if (v.status === 'cancelled') return;
+      v.outputs[map.step] = text;
+      v.revisionLog.push({ time: wfNowLabel(), source: rev.source, agent: wfAgentName(roleKey), step: WF_STEP_TITLES[map.step], note: wfClip(rev.note, 400) });
+      wfAct('✏️', `${wfAgentName(roleKey)} menyelesaikan revisi`, `Video ${v.no} • ${WF_STEP_TITLES[map.step]}`);
+    }
+
+    async function wfOwnerRevisionStep(v, b) {
+      const or = v.ownerRevision;
+      if (!or.route) {
+        const text = await wfRunAgentTask({
+          toKey: 'manager', fromKey: 'owner', brief: b.brief, videoId: v.id, videoNo: v.no, stepKey: 'owner-route', countBudget: false,
+          stepLabel: `Analisis permintaan revisi Owner • Video ${v.no}`, activity: 'Thinking',
+          contextText: wfCtx(v, ['final', 'seo', 'edit'], 1200),
+          taskText: `Owner meminta revisi Video ${v.no} "${v.title}": "${or.note}". Tentukan agen yang harus memperbaiki dan arahannya. BARIS PERTAMA wajib: "AGEN: <script|producer|short|long|audio|graphic|editor|seo|marketing> | CATATAN: <instruksi revisi untuk agen>"`
+        });
+        if (v.status === 'cancelled') return;
+        const t = text.replace(/\*\*/g, '');
+        const a = t.match(/AGEN\s*[:：]\s*([a-z]+)/i);
+        const c = t.match(/CATATAN\s*[:：]\s*([^\n]+)/i);
+        or.route = { agentKey: a && WF_REVISE_MAP[a[1].toLowerCase()] ? a[1].toLowerCase() : 'editor', note: c ? c[1].trim() : '' };
+        return;
+      }
+      await wfReviseStep(v, b, { agentKey: or.route.agentKey, note: `Permintaan Owner: ${or.note}${or.route.note ? '\nArahan AI Manager: ' + or.route.note : ''}`, source: 'owner' });
+      if (v.status === 'cancelled') return;
+      v.ownerRevision = null;
+      v.status = 'in-progress';
+      v.stepIdx = wfStepIndex('final');   // AI Manager memeriksa ulang sebelum kembali ke Owner
+    }
+
+    // Tahap 5 — Menunggu persetujuan Owner (tidak ada publikasi otomatis)
+    function wfMoveToOwnerApproval(v) {
+      v.status = 'awaiting-owner';
+      v.readyAt = wfNowLabel();
+      wfUpsertVideoDeliverable(v, false);
+      wfAct('⏳', `Video ${v.no} MENUNGGU PERSETUJUAN OWNER`, wfClip(v.title, 60));
+      wfLog('Maximus', `Video ${v.no} siap diperiksa Owner`);
+      appendChat('Maximus', `Video ${v.no} "${v.title}" sudah lengkap dan MENUNGGU PERSETUJUAN OWNER. Periksa di panel 🎬 Produksi (atau 📄 Hasil Kerja AI). Status: BELUM dipublikasikan.`);
+      setAgentSpeechBubble('ai-manager', `Video ${v.no} menunggu persetujuan Owner`, 6);
+      wfSaveState();
+    }
+
+    function wfOnAllWorkIdle() {
+      wfRefreshBatchStatus();
+      const b = WF.batch;
+      if (b && b.status === 'production' && !b.idleAnnounced && !wfHasPendingWork()) {
+        b.idleAnnounced = true;
+        const waiting = WF.videos.filter(v => v.batchId === b.id && v.status === 'awaiting-owner').length;
+        appendChat('Maximus', `Semua video batch ini sudah selesai diproses tim. ${waiting} video MENUNGGU PERSETUJUAN OWNER. Tidak ada video yang dipublikasikan tanpa persetujuan Anda.`);
+      }
+    }
+
+    function wfRefreshBatchStatus() {
+      WF.batches.forEach(b => {
+        if (b.status !== 'production') return;
+        const vids = WF.videos.filter(v => v.batchId === b.id);
+        if (vids.length && vids.every(v => ['approved', 'published', 'cancelled'].includes(v.status))) {
+          b.status = vids.every(v => v.status === 'cancelled') ? 'cancelled' : 'done';
+        }
+      });
+    }
+
+    // ---------- 13.9 Aksi Owner: setujui, minta revisi, tandai publikasi, jeda, batal ----------
+    function wfOwnerApprove(videoId) {
+      const auth = getActiveAuthorityActor();
+      if (!auth.allowed) return;
+      const v = WF.videos.find(x => x.id === videoId);
+      if (!v || v.status !== 'awaiting-owner') return;
+      v.status = 'approved';
+      v.approvedAt = wfNowLabel();
+      v.approvedDay = wfTodayKey();
+      wfUpsertVideoDeliverable(v, false);
+      wfRefreshBatchStatus();
+      wfLog(auth.name, `Menyetujui Video ${v.no}`);
+      wfAct('✅', `Owner menyetujui Video ${v.no}`, 'Siap publikasi (unggah dilakukan manual oleh Owner)');
+      appendChat('Maximus', `Terima kasih, Video ${v.no} DISETUJUI dan siap publikasi. Sistem tidak mengunggah otomatis; tandai "Sudah Dipublikasikan" setelah Anda mengunggahnya.`);
+      const c = wfCounts();
+      if (c.okToday >= WF_DAILY_TARGET) wfAct('🎯', 'Target harian tercapai', `${c.okToday}/${WF_DAILY_TARGET} video disetujui hari ini`);
+      wfMarkDirty();
+      wfSaveState();
+      wfAfterOwnerAction();
+    }
+
+    function wfOwnerRequestRevision(videoId) {
+      const auth = getActiveAuthorityActor();
+      if (!auth.allowed) return;
+      const v = WF.videos.find(x => x.id === videoId);
+      if (!v || v.status !== 'awaiting-owner') return;
+      const el = document.getElementById('wf-rev-' + videoId);
+      const note = (el ? el.value : '').trim();
+      if (!note) {
+        if (el) { el.focus(); el.placeholder = 'Tulis catatan revisi dulu sebelum mengirim…'; el.classList.add('border-rose-400'); }
+        return;
+      }
+      delete WF.ui.drafts[videoId];
+      v.ownerNotes.push({ time: wfNowLabel(), note });
+      v.ownerRevision = { note, route: null };
+      v.status = 'owner-revision';
+      v.error = '';
+      wfLog(auth.name, `Minta revisi Video ${v.no}: ${wfClip(note, 50)}`);
+      wfAct('↩️', `Owner meminta revisi Video ${v.no}`, wfClip(note, 70));
+      appendChat('SuperSEIYA', `Revisi Video ${v.no}: ${note}`);
+      appendChat('Maximus', `Baik, permintaan revisi Video ${v.no} saya teruskan ke agen terkait, lalu saya periksa ulang sebelum kembali ke Anda.`);
+      wfMarkDirty();
+      wfSaveState();
+      wfAfterOwnerAction();
+      if (!WF.running && WF.phase !== 'paused') wfRunPipeline();
+      else if (WF.phase === 'paused') appendChat('Maximus', 'Catatan: produksi sedang dijeda. Revisi akan diproses setelah Anda klik ▶ Lanjutkan.');
+    }
+
+    function wfOwnerMarkPublished(videoId) {
+      const auth = getActiveAuthorityActor();
+      if (!auth.allowed) return;
+      const v = WF.videos.find(x => x.id === videoId);
+      if (!v || v.status !== 'approved') return;
+      const el = document.getElementById('wf-url-' + videoId);
+      v.publishUrl = el ? el.value.trim() : '';
+      v.status = 'published';
+      v.publishedAt = wfNowLabel();
+      wfUpsertVideoDeliverable(v, false);
+      wfRefreshBatchStatus();
+      wfLog(auth.name, `Konfirmasi Video ${v.no} sudah dipublikasikan`);
+      wfAct('📢', `Video ${v.no} dikonfirmasi terpublikasi`, v.publishUrl || 'tanpa link');
+      wfMarkDirty();
+      wfSaveState();
+      wfAfterOwnerAction();
+    }
+
+    function wfTogglePause() {
+      const auth = getActiveAuthorityActor();
+      if (!auth.allowed) return;
+      if (WF.running) {
+        WF.pauseRequested = true;
+        WF.phase = 'paused';
+        wfAct('⏸️', 'Produksi dijeda Owner', 'Berhenti setelah langkah AI yang sedang berjalan selesai');
+        wfLog(auth.name, 'Jeda produksi');
+      } else {
+        if (!wfHasPendingWork()) {
+          WF.phase = 'discussing';
+          appendChat('Maximus', 'Tidak ada pekerjaan tertunda untuk dilanjutkan.');
+        } else {
+          WF.lastError = null;
+          WF.videos.forEach(v => { v.error = ''; });
+          WF.batches.forEach(b => { b.error = ''; });
+          wfAgentList().forEach(a => { if (a.taskState === 'error') a.taskState = 'idle'; });
+          wfAct('▶️', 'Produksi dilanjutkan', 'Melanjutkan dari langkah terakhir');
+          wfLog(auth.name, 'Lanjutkan produksi');
+          wfRunPipeline();
+        }
+      }
+      wfRenderPhaseUI();
+      wfMarkDirty();
+    }
+
+    function wfCancelBatch() {
+      const auth = getActiveAuthorityActor();
+      if (!auth.allowed) return;
+      const b = WF.batch;
+      if (!b || !(b.status === 'planning' || b.status === 'production')) {
+        appendChat('Maximus', 'Tidak ada batch aktif untuk dibatalkan.');
+        return;
+      }
+      if (!window.confirm('Batalkan batch aktif? Video yang masih diproduksi dihentikan. Video yang sudah menunggu persetujuan/disetujui tidak terpengaruh.')) return;
+      if (b.status === 'planning') b.status = 'cancelled';
+      WF.videos.filter(v => v.batchId === b.id && WF_WORKING_VSTATUS.includes(v.status)).forEach(v => {
+        v.status = 'cancelled'; v.pendingRevision = null; v.ownerRevision = null; v.error = '';
+      });
+      wfRefreshBatchStatus();
+      WF.lastError = null;
+      if (!WF.running) WF.phase = 'discussing';
+      wfLog(auth.name, 'Batalkan batch aktif');
+      wfAct('⛔', 'Batch dibatalkan Owner', 'Langkah AI yang sedang berjalan dibiarkan selesai lalu hasilnya diabaikan');
+      wfRenderPhaseUI();
+      wfMarkDirty();
+      wfSaveState();
+    }
+
+    function wfSetBatchSize(val) { WF.settings.batchSize = Math.max(1, Math.min(5, Number(val) || 5)); wfSaveState(); }
+    function wfSetSetting(key, val) {
+      WF.settings[key] = !!val;
+      if (key === 'smokeAnim' && !val) {
+        wfAgentList().forEach(a => { if (a.brk && a.brk.type.key === 'rokok') a.brk.type = WF_BREAK_TYPES[3]; });
+      }
+      wfSaveState();
+    }
+
+    function wfClearHistory() {
+      if (WF.running) { appendChat('Sistem', 'Jeda atau tunggu produksi selesai sebelum menghapus riwayat.'); return; }
+      if (!window.confirm('Hapus seluruh riwayat produksi, diskusi, dan komunikasi AI di browser ini?')) return;
+      WF.batches = []; WF.videos = []; WF.messages = []; WF.discussions = []; WF.managerChat = []; WF.reports = [];
+      WF.batch = null; WF.lastError = null; WF.phase = 'discussing';
+      for (let i = aiDeliverablesStore.length - 1; i >= 0; i--) {
+        if (aiDeliverablesStore[i].wfVideoId || aiDeliverablesStore[i].wfReportId) aiDeliverablesStore.splice(i, 1);
+      }
+      refreshDeliverablesModalUI(false);
+      wfAgentList().forEach(a => { a.history = []; a.done = 0; a.failed = 0; a.lastResult = ''; a.lastError = ''; a.taskState = 'idle'; });
+      try { localStorage.removeItem(WF_STORAGE_KEY); } catch (_) {}
+      wfRenderPhaseUI();
+      wfMarkDirty();
+    }
+
+    // ---------- 13.10 Tahap 6 — Laporan harian Analytics & evaluasi Manager ----------
+    async function wfRequestDailyReport() {
+      const auth = getActiveAuthorityActor();
+      if (!auth.allowed) return;
+      if (WF.reportBusy) { appendChat('Maximus', 'Laporan harian sedang disusun.'); return; }
+      WF.reportBusy = true;
+      wfMarkDirty();
+      appendChat('SuperSEIYA', 'Minta laporan harian.');
+      try {
+        const published = WF.videos.filter(v => v.status === 'published');
+        const ctx = `${wfOpsSummary()}\n\nVIDEO TERPUBLIKASI (dikonfirmasi Owner): ${published.length ? published.map(v => `Video ${v.no} "${v.title}" ${v.publishUrl || ''}`).join('; ') : 'belum ada'}\n\nCATATAN: Data performa platform (views, engagement, pendapatan aktual) BELUM terhubung ke sistem.`;
+        const t1 = await wfRunAgentTask({
+          toKey: 'analytics', fromKey: 'manager', stepLabel: `Laporan harian ${wfTodayKey()}`, activity: 'Researching',
+          contextText: ctx,
+          taskText: 'Susun LAPORAN HARIAN: produksi vs target 5 video/hari, status setiap video, kendala, evaluasi kesiapan konten. Karena data performa platform belum terhubung, JANGAN mengarang views/pendapatan; berikan kerangka estimasi pendapatan dengan asumsi eksplisit dan data apa yang perlu dihubungkan.',
+          outputFormat: 'Subjudul: Ringkasan, Produksi vs Target, Status per Video, Performa Konten (data tersedia/tidak), Kerangka Estimasi Pendapatan, Kendala, Rekomendasi.'
+        });
+        const t2 = await wfRunAgentTask({
+          toKey: 'manager', fromKey: 'analytics', stepLabel: 'Evaluasi laporan & strategi berikutnya', activity: 'Reviewing',
+          contextText: `LAPORAN ANALYTICS:\n${t1}`,
+          taskText: 'Evaluasi laporan Analytics ini dan susun strategi produksi berikutnya untuk Owner. Ajukan sebagai USULAN; jangan mengubah keputusan Owner.'
+        });
+        const rep = { id: wfUid('rep'), day: wfTodayKey(), time: wfNowLabel(), analytics: t1, manager: t2 };
+        WF.reports.unshift(rep);
+        wfPushReportDeliverable(rep, false);
+        wfAct('📊', 'Laporan harian siap', 'Analytics → AI Manager • lihat tab Laporan');
+        appendChat('Maximus', `Laporan harian siap (tab 📊 Laporan / Hasil Kerja AI). Ringkasan evaluasi saya:\n${wfClip(t2, 700)}`);
+      } catch (e) {
+        if (!e.wfPaused) appendChat('Maximus', `⚠️ Laporan harian gagal: ${e.message}. Tidak ada laporan yang dibuat-buat.`);
+      } finally {
+        WF.reportBusy = false;
+        wfMarkDirty();
+        wfSaveState();
+      }
+    }
+
+    // ---------- 13.11 Dokumen hasil kerja (terhubung ke modal "Hasil Kerja AI" yang sudah ada) ----------
+    function wfBuildVideoDocument(v, b) {
+      const st = (WF_VSTATUS[v.status] || [v.status])[0];
+      const lines = [
+        `# SEIYA AI Video Business — Paket Video ${v.no}`,
+        `## ${v.title}`,
+        '',
+        `- Batch: ${b ? b.createdAt : '-'}`,
+        `- Format: ${wfFmtLabel(v)}`,
+        `- Status: ${st}${v.approvedAt ? ' (disetujui ' + v.approvedAt + ')' : ''}${v.publishUrl ? ' • ' + v.publishUrl : ''}`,
+        `- Revisi internal: ${v.revisions} • Catatan Owner: ${v.ownerNotes.length}`,
+        '',
+        '> Catatan kejujuran: dokumen ini adalah hasil kerja teks dari AI (naskah, rencana produksi, paket audio, brief grafis, EDL, QC, SEO, marketing). Sistem BELUM merender file video dan BELUM mengunggah ke platform mana pun.',
+        ''
+      ];
+      if (b && b.brief) lines.push('## Brief Produksi', b.brief, '');
+      lines.push('## Konsep (Content Strategist)', v.concept, '');
+      WF_VIDEO_STEPS.forEach((s, i) => {
+        if (!v.outputs[s.key]) return;
+        const who = wfResolve(s.to, v);
+        lines.push(`## ${i + 1}. ${WF_STEP_TITLES[s.key]} — ${wfAgentName(who)} (${wfAgentTitle(who)})`, v.outputs[s.key], '');
+      });
+      if (v.flags.length) lines.push('## Catatan Kualitas', ...v.flags.map(f => `- ${f}`), '');
+      if (v.revisionLog.length) lines.push('## Riwayat Revisi', ...v.revisionLog.map(r => `- ${r.time} • ${r.source === 'owner' ? 'Owner' : 'AI Manager'} → ${r.agent} (${r.step}): ${r.note}`), '');
+      if (v.ownerNotes.length) lines.push('## Catatan Owner', ...v.ownerNotes.map(n => `- ${n.time}: ${n.note}`), '');
+      return lines.join('\n');
+    }
+
+    function wfUpsertVideoDeliverable(v, silent) {
+      const b = WF.batches.find(x => x.id === v.batchId);
+      const transcript = WF_VIDEO_STEPS.filter(s => v.outputs[s.key]).map(s => {
+        const who = wfResolve(s.to, v);
+        return { agentName: wfAgentName(who), role: `${wfAgentTitle(who)} — ${WF_STEP_TITLES[s.key]}`, message: v.outputs[s.key] };
+      });
+      const data = {
+        timestamp: wfNowLabel().slice(0, 5), sender: 'SuperSEIYA', command: `Video ${v.no}: ${v.title}`,
+        divisionLabel: `Produksi • ${(WF_VSTATUS[v.status] || [v.status])[0]}`, transcript,
+        fullDocument: wfBuildVideoDocument(v, b), wfVideoId: v.id
+      };
+      if (v.deliverable && aiDeliverablesStore.includes(v.deliverable)) Object.assign(v.deliverable, data);
+      else { v.deliverable = data; aiDeliverablesStore.unshift(data); }
+      if (!silent) refreshDeliverablesModalUI(false);
+    }
+
+    function wfPushReportDeliverable(rep, silent) {
+      aiDeliverablesStore.unshift({
+        timestamp: rep.time.slice(0, 5), sender: 'SuperSEIYA', command: `Laporan Harian ${rep.day}`, divisionLabel: 'Analytics & AI Manager',
+        transcript: [
+          { agentName: wfAgentName('analytics'), role: 'Analytics & Finance Agent', message: rep.analytics },
+          { agentName: wfAgentName('manager'), role: 'AI Manager — Evaluasi & Strategi', message: rep.manager }
+        ],
+        fullDocument: `# Laporan Harian SEIYA AI Video Business — ${rep.day}\n\n## Laporan Analytics & Finance\n${rep.analytics}\n\n## Evaluasi & Strategi AI Manager\n${rep.manager}\n`,
+        wfReportId: rep.id
+      });
+      if (!silent) refreshDeliverablesModalUI(false);
+    }
+
+    function wfOpenVideoDeliverable(videoId) {
+      const v = WF.videos.find(x => x.id === videoId);
+      if (!v || !v.deliverable) return;
+      closeWorkflowModal();
+      openDeliverablesModal(false);
+      const idx = aiDeliverablesStore.indexOf(v.deliverable);
+      const sel = document.getElementById('deliverable-select');
+      if (sel && idx >= 0) sel.value = String(idx);
+      switchDeliverableTab('doc');
+    }
+
+    // ---------- 13.12 Diskusi, rapat & istirahat (visual mengikuti status pekerjaan) ----------
+    function wfAddDiscussion(d) {
+      const rec = Object.assign({ id: wfUid('dsc'), time: wfNowLabel(), ts: Date.now() }, d);
+      rec.summary = wfClip(rec.summary, 700);
+      WF.discussions.unshift(rec);
+      if (WF.discussions.length > 120) WF.discussions.length = 120;
+      wfMarkDirty();
+      return rec;
+    }
+    function wfFindDiscussion(id) { return WF.discussions.find(d => d.id === id); }
+
+    function wfVisualHandoff(fromKey, toKey, topic, summary) {
+      const from = WF.agents[fromKey], to = WF.agents[toKey];
+      if (!from || !to || from === to) return;
+      const disc = wfAddDiscussion({
+        type: 'Diskusi', participants: [fromKey, toKey], topic,
+        summary: summary ? `Serah terima hasil: ${summary}` : 'Serah terima hasil kerja',
+        status: 'Menuju lokasi', followUp: `${to.name} memproses: ${topic}`
+      });
+      const d = from.ent.data;
+      if (d.manualBreak || from.meeting || from.visit || from.tasks > 0 || wfOwnerSceneActive()) {
+        disc.status = 'Serah terima via sistem (tanpa kunjungan)';
+        return;
+      }
+      wfClaimFromRandomAction(from);
+      if (from.brk) wfEndBreak(from, 'berdiskusi');
+      const hp = to.ent.data.workPos;
+      const gx = THREE.MathUtils.clamp(hp.x + (hp.x > 0 ? -0.95 : 0.95), -16.2, 16.2);
+      const gz = THREE.MathUtils.clamp(hp.z + 0.6, -18.8, 8.2);
+      from.visit = { partnerKey: toKey, phase: 'going', startedAt: Date.now(), target: { x: gx, z: gz }, discussionId: disc.id, topic };
+      from.ent.targetPos.set(gx, 0.18, gz);
+      wfAgentHistory(from, `Menuju ${to.name}: ${topic}`);
+    }
+
+    function wfCancelVisit(a, reason) {
+      const v = a.visit;
+      if (!v) return;
+      const disc = wfFindDiscussion(v.discussionId);
+      if (disc) disc.status = `Dibatalkan (${reason})`;
+      a.visit = null;
+      wfSendHome(a);
+    }
+
+    function wfTickVisit(a, now) {
+      const v = a.visit;
+      if (!v) return;
+      const p = a.ent.mesh.position;
+      if (v.phase === 'going') {
+        const arrived = Math.hypot(p.x - v.target.x, p.z - v.target.z) < 0.25;
+        if (arrived || now - v.startedAt > 30000 || a.ent.data.manualBreak) {
+          v.phase = 'talking';
+          v.talkUntil = now + 6500;
+          const host = WF.agents[v.partnerKey];
+          if (host) { host.hostUntil = v.talkUntil; host.hostPartner = a.key; }
+          const disc = wfFindDiscussion(v.discussionId);
+          if (disc) disc.status = 'Berlangsung';
+          setAgentSpeechBubble(a.ent.data.id, `Ini hasil saya: ${wfClip(v.topic, 40)}`, 4);
+          if (host) setTimeout(() => setAgentSpeechBubble(host.ent.data.id, 'Siap, saya lanjutkan.', 3.5), 1600);
+          wfMarkDirty();
+        }
+      } else if (v.phase === 'talking') {
+        if (now > v.talkUntil) {
+          v.phase = 'returning';
+          v.startedAt = now;
+          const disc = wfFindDiscussion(v.discussionId);
+          if (disc) disc.status = 'Selesai';
+          wfSendHome(a);
+          wfMarkDirty();
+        }
+      } else {
+        const d = a.ent.data;
+        const atHome = Math.hypot(p.x - d.workPos.x, p.z - d.workPos.z) < 0.25;
+        if (atHome || now - v.startedAt > 30000 || d.manualBreak) a.visit = null;
+      }
+    }
+
+    const WF_MEETING_SEATS = [
+      { x: 9.35, z: -17.7 }, { x: 12.25, z: -17.7 }, { x: 9.35, z: -16.9 },
+      { x: 12.25, z: -16.9 }, { x: 9.35, z: -16.1 }, { x: 12.25, z: -16.1 }
+    ];
+
+    function wfStartMeeting(keys, topic, summary) {
+      const id = wfUid('mtg');
+      const disc = wfAddDiscussion({ type: 'Rapat', participants: keys.slice(), topic, summary, status: 'Peserta menuju Ruang Rapat Utama', followUp: '' });
+      const m = { id, keys: [], startedAt: Date.now(), arrivedAt: null, endRequested: false, discussionId: disc.id, virtual: wfOwnerSceneActive() };
+      if (m.virtual) disc.status = 'Rapat via sistem (adegan Owner sedang aktif)';
+      let slot = 0;
+      keys.forEach(k => {
+        const a = WF.agents[k];
+        if (!a || a.ent.data.manualBreak || m.virtual) return;
+        wfClaimFromRandomAction(a);
+        if (a.brk) wfEndBreak(a, 'rapat');
+        if (a.visit) wfCancelVisit(a, 'rapat');
+        const seat = k === 'manager'
+          ? { x: a.ent.data.meetingPos.x, z: a.ent.data.meetingPos.z }
+          : WF_MEETING_SEATS[slot++ % WF_MEETING_SEATS.length];
+        a.meeting = { id, seat };
+        a.ent.targetPos.set(seat.x, 0.18, seat.z);
+        m.keys.push(k);
+        setAgentSpeechBubble(a.ent.data.id, `Ke rapat: ${wfClip(topic, 36)}`, 4);
+        wfAgentHistory(a, `Rapat: ${topic}`);
+      });
+      WF.meetings[id] = m;
+      wfAct('📋', 'AI Manager memulai rapat', `${topic} • ${keys.map(wfAgentName).join(', ')}`);
+      return id;
+    }
+
+    function wfEndMeeting(id, result) {
+      const m = WF.meetings[id];
+      if (!m) return;
+      m.endRequested = true;
+      const disc = wfFindDiscussion(m.discussionId);
+      if (disc && result) disc.summary = wfClip(result, 700);
+    }
+
+    function wfTickMeetings(now) {
+      Object.values(WF.meetings).forEach(m => {
+        if (!m.arrivedAt) {
+          const all = m.keys.every(k => {
+            const a = WF.agents[k];
+            if (!a || !a.meeting || a.ent.data.manualBreak) return true;
+            const p = a.ent.mesh.position;
+            return Math.hypot(p.x - a.meeting.seat.x, p.z - a.meeting.seat.z) < 0.25;
+          });
+          if (all) {
+            m.arrivedAt = now;
+            const disc = wfFindDiscussion(m.discussionId);
+            if (disc && !m.virtual) disc.status = 'Berlangsung';
+            wfMarkDirty();
+          }
+        }
+        const held = m.arrivedAt && now - m.arrivedAt > 6000;
+        if (m.endRequested && (held || m.virtual || now - m.startedAt > 60000)) {
+          m.keys.forEach(k => {
+            const a = WF.agents[k];
+            if (a && a.meeting && a.meeting.id === m.id) { a.meeting = null; wfSendHome(a); }
+          });
+          const disc = wfFindDiscussion(m.discussionId);
+          if (disc) { disc.status = 'Selesai'; disc.followUp = disc.followUp || 'Peserta kembali ke workstation'; }
+          delete WF.meetings[m.id];
+          wfMarkDirty();
+        }
+      });
+    }
+
+    const WF_BREAK_TYPES = [
+      { key: 'air', label: 'Minum air putih', bubble: 'Minum air putih dulu 💧', prop: 'cup' },
+      { key: 'kopi', label: 'Minum kopi', bubble: 'Ngopi sebentar ☕', prop: 'cup' },
+      { key: 'teh', label: 'Minum teh', bubble: 'Teh hangat dulu 🍵', prop: 'cup' },
+      { key: 'santai', label: 'Duduk santai', bubble: 'Duduk santai sebentar 😌', prop: null },
+      { key: 'ngobrol', label: 'Berbincang', bubble: 'Ngobrol santai 💬', prop: null },
+      { key: 'ponsel', label: 'Membaca ponsel', bubble: 'Cek ponsel sebentar 📱', prop: 'phone' }
+    ];
+    const WF_SMOKE_BREAK = { key: 'rokok', label: 'Merokok (animasi)', bubble: 'Rehat sebentar', prop: 'cig' };
+
+    function wfStartBreak(a) {
+      const seat = assignFreeLoungeSeat(a.ent.data.id);
+      const types = WF_BREAK_TYPES.concat(WF.settings.smokeAnim ? [WF_SMOKE_BREAK] : []);
+      const t = types[Math.floor(Math.random() * types.length)];
+      a.brk = { type: t, seatId: seat.id, until: Date.now() + 25000 + Math.random() * 25000 };
+      a.ent.data.activeRandomAction = 'wf-break';
+      a.ent.targetPos.set(seat.x, 0.18, seat.z);
+      setAgentSpeechBubble(a.ent.data.id, t.bubble, 4.5);
+      wfAgentHistory(a, `Break Room: ${t.label}`);
+      wfAct('☕', `${a.name} masuk Break Room`, `${t.label} • tidak ada tugas aktif`);
+      wfMarkDirty();
+    }
+
+    function wfEndBreak(a, reason) {
+      if (!a.brk) return;
+      if (!a.ent.data.manualBreak) releaseLoungeSeat(a.ent.data.id);
+      if (a.ent.data.activeRandomAction === 'wf-break') a.ent.data.activeRandomAction = null;
+      a.brk = null;
+      a.lastBreakEnd = Date.now();
+      wfAgentHistory(a, `Selesai istirahat (${reason})`);
+      if (reason === 'menerima tugas baru') wfAct('↩️', `${a.name} kembali ke workstation`, 'Menerima tugas baru');
+      wfSendHome(a);
+      wfMarkDirty();
+    }
+
+    function wfTickBreaks(now) {
+      wfAgentList().forEach(a => {
+        if (!a.brk) return;
+        if (a.ent.data.activeRandomAction !== 'wf-break') { a.brk = null; return; } // dibatalkan perintah Owner
+        if (now >= a.brk.until) wfEndBreak(a, 'waktu istirahat habis');
+      });
+      if (!WF.settings.autoBreak || now < WF.nextBreakCheck) return;
+      WF.nextBreakCheck = now + 6000;
+      if (!['work', 'maximus-approach', 'owner-call'].includes(currentSimMode)) return;
+      if (wfAgentList().filter(a => a.brk).length >= WF_MAX_ON_BREAK) return;
+      if (Math.random() > 0.4) return;
+      const managerBusy = WF.running || wfHasPendingWork();
+      const cands = wfAgentList().filter(a => {
+        const d = a.ent.data;
+        if (a.key === 'manager' && managerBusy) return false;  // Manager tetap mengawasi
+        return a.tasks === 0 && !a.visit && !a.meeting && !a.brk && !d.manualBreak && !d.activeRandomAction &&
+          a.taskState !== 'error' && now - a.idleSince > 40000 && now - (a.lastBreakEnd || 0) > 90000;
+      });
+      if (cands.length) wfStartBreak(cands[Math.floor(Math.random() * cands.length)]);
+    }
+
+    // ---------- 13.13 Animasi status per agen ----------
+    function wfComputeActivity(a, moving, now) {
+      const d = a.ent.data;
+      if (d.manualBreak) return moving ? 'Walking' : 'Break';
+      if (wfOwnerSceneActive() && !a.meeting) {
+        if (moving) return 'Walking';
+        if (currentSimMode === 'lounge') return 'Break';
+        const atDesk = Math.hypot(a.ent.mesh.position.x - d.workPos.x, a.ent.mesh.position.z - d.workPos.z) < 0.3;
+        if (!atDesk) return 'Meeting';
+      }
+      if (a.meeting) return moving ? 'Walking' : 'Meeting';
+      if (a.visit) {
+        if (a.visit.phase === 'talking') return 'Discussing';
+        if (a.visit.phase === 'returning') return moving ? 'Returning' : 'Idle';
+        return 'Walking';
+      }
+      if (a.hostUntil > now && !moving) return 'Discussing';
+      if (a.brk) return moving ? 'Walking' : 'Break';
+      if (a.tasks > 0) return moving ? 'Returning' : (a.taskActivity || a.role.work);
+      if (a.flashUntil > now) return a.flash;
+      if (a.taskState === 'error') return 'Error';
+      if (a.chatThinking) return 'Thinking';
+      if (moving) return a.returning ? 'Returning' : 'Walking';
+      return 'Idle';
+    }
+
+    function wfOnActivityChange(a, now) {
+      const d = a.ent.data;
+      if (a.activity === 'Idle') a.idleSince = now;
+      const wfControlled = a.tasks > 0 || a.visit || a.meeting || a.brk || a.activity === 'Error' || a.activity === 'Completed';
+      const randomActive = d.activeRandomAction && d.activeRandomAction !== 'wf-break';
+      if (!d.manualBreak && (wfControlled || !randomActive)) {
+        const info = WF_ACT[a.activity] || WF_ACT.Idle;
+        let extra = '';
+        if (a.tasks > 0) extra = ` • ${a.taskLabel}`;
+        else if (a.brk) extra = ` • ${a.brk.type.label}`;
+        else if (a.visit) extra = ` • ${wfAgentName(a.visit.partnerKey)}`;
+        d.status = `${info.label}${extra}`;
+      }
+      wfRequestRightPanel();
+      wfMarkDirty();
+    }
+
+    function wfAnimateAgent(a, act, moving, elapsed, now) {
+      const ent = a.ent;
+      let hp = 0, hy = 0, hr = 0;
+      let prop = null;
+      if (!moving) {
+        const ph = elapsed + ent.phase;
+        const L = ent.leftArm.rotation, R = ent.rightArm.rotation;
+        switch (act) {
+          case 'Working':
+            L.x = -1.05 + Math.sin(ph * 14) * 0.12; R.x = -1.05 + Math.sin(ph * 14 + 1.7) * 0.12; hp = 0.08; break;
+          case 'Revising':
+            L.x = -1.1 + Math.sin(ph * 19) * 0.16; R.x = -1.1 + Math.sin(ph * 19 + 1.3) * 0.16; hp = 0.14; hy = Math.sin(ph * 0.7) * 0.08; break;
+          case 'Researching':
+            L.x = -0.85; R.x = -0.9 + Math.sin(ph * 3) * 0.06; hy = Math.sin(ph * 0.9) * 0.35; hp = 0.05; break;
+          case 'Thinking':
+            L.x = -0.35; R.x = -2.0; hr = 0.12; hp = -0.06; hy = Math.sin(ph * 0.5) * 0.1; break;
+          case 'Reviewing':
+            L.x = -0.7 + Math.sin(ph * 1.2) * 0.05; R.x = -0.75; hp = 0.18 + Math.sin(ph * 1.6) * 0.06; break;
+          case 'Discussing': {
+            L.x = -0.5 + Math.sin(ph * 3) * 0.45; R.x = -0.3 + Math.sin(ph * 3 + 2) * 0.5; hy = Math.sin(ph * 1.3) * 0.12;
+            const partnerKey = a.visit ? a.visit.partnerKey : a.hostPartner;
+            const partner = WF.agents[partnerKey];
+            if (partner) {
+              const dx = partner.ent.mesh.position.x - ent.mesh.position.x;
+              const dz = partner.ent.mesh.position.z - ent.mesh.position.z;
+              if (Math.hypot(dx, dz) > 0.05) ent.mesh.rotation.y = Math.atan2(dx, dz);
+            }
+            setCharacterSeatedPose(ent, false);
+            break;
+          }
+          case 'Meeting':
+            L.x = -0.6; R.x = -0.6 + Math.max(0, Math.sin(ph * 0.8)) * 0.35; hy = Math.sin(ph * 0.6) * 0.15;
+            if (a.meeting) {
+              setCharacterSeatedPose(ent, true);
+              ent.mesh.rotation.y = getSeatedFacingRotation(a.meeting.seat.x, a.meeting.seat.z);
+            }
+            break;
+          case 'Completed':
+            L.x = 0; R.x = -2.7; hp = -0.12; break;
+          case 'Error':
+            L.x = 0.1; R.x = 0.1; hy = Math.sin(ph * 5) * 0.35; hp = 0.1; break;
+          case 'Break': {
+            const type = a.brk ? a.brk.type : WF_BREAK_TYPES[1];
+            if (a.brk) setCharacterSeatedPose(ent, true);
+            if (type.key === 'ponsel') { L.x = -1.2; R.x = -1.25; hp = 0.35; prop = 'phone'; }
+            else if (type.key === 'ngobrol') { L.x = -0.3 + Math.sin(ph * 2.5) * 0.35; R.x = -0.4 + Math.sin(ph * 2.5 + 2) * 0.4; hy = Math.sin(ph * 1.1) * 0.3; }
+            else if (type.key === 'santai') { L.x = 0.15; R.x = 0.15; hp = -0.08; hy = Math.sin(ph * 0.4) * 0.3; }
+            else if (type.key === 'rokok') {
+              const cyc = ph % 9; const up = cyc < 1.4;
+              R.x = up ? -2.4 : -0.45; L.x = 0; hp = up ? -0.15 : 0; prop = WF.settings.smokeAnim ? 'cig' : null;
+            } else {
+              const cyc = ph % 7; const up = cyc < 1.6;
+              R.x = up ? -2.3 : -0.5; L.x = -0.2; hp = up ? -0.18 : 0; prop = 'cup';
+            }
+            break;
+          }
+          default:
+            hy = Math.sin(ph * 0.35) * 0.22;
+        }
+      }
+      if (a.head) a.head.rotation.set(hp, hy, hr);
+      if (a.hair) a.hair.rotation.set(hp, hy, hr);
+      if (a.props) {
+        a.props.cup.visible = prop === 'cup';
+        a.props.phone.visible = prop === 'phone';
+        a.props.cig.visible = prop === 'cig';
+      }
+    }
+
+    // Penghindaran tabrakan ringan: agen yang berjalan saling menjauh bila terlalu dekat
+    function wfSeparation() {
+      const ents = characterEntities.filter(e => !e.isOwner);
+      const mv = ents.map(e => Math.hypot(e.targetPos.x - e.mesh.position.x, e.targetPos.z - e.mesh.position.z) > 0.14);
+      for (let i = 0; i < ents.length; i++) {
+        for (let j = i + 1; j < ents.length; j++) {
+          if (!mv[i] && !mv[j]) continue;
+          const pa = ents[i].mesh.position, pb = ents[j].mesh.position;
+          const dx = pb.x - pa.x, dz = pb.z - pa.z;
+          const d = Math.hypot(dx, dz);
+          if (d >= 0.42 || d < 0.0001) continue;
+          const push = (0.42 - d) * 0.35, nx = dx / d, nz = dz / d;
+          if (mv[i] && mv[j]) { pa.x -= nx * push / 2; pa.z -= nz * push / 2; pb.x += nx * push / 2; pb.z += nz * push / 2; }
+          else if (mv[i]) { pa.x -= nx * push; pa.z -= nz * push; }
+          else { pb.x += nx * push; pb.z += nz * push; }
+        }
+      }
+    }
+
+    // ---------- 13.14 Layar workstation dinamis & chip status 3D ----------
+    function wfSetupScreens() {
+      scene.updateMatrixWorld(true);
+      const wp = new THREE.Vector3();
+      const used = new Set();
+      wfAgentList().forEach(a => {
+        const d = a.ent.data;
+        let best = null, bestD = 1.75;
+        ALL_MONITOR_DISPLAYS.forEach(m => {
+          if (used.has(m)) return;
+          m.getWorldPosition(wp);
+          const dist = Math.hypot(wp.x - d.workPos.x, wp.z - d.workPos.z);
+          if (dist < bestD) { bestD = dist; best = m; }
+        });
+        if (!best) return;
+        used.add(best);
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 160;
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        a.screen = { mesh: best, origMap: best.material.map, canvas: c, ctx: c.getContext('2d'), tex, live: false };
+      });
+    }
+
+    function wfDrawScreen(a, t) {
+      const ctx = a.screen.ctx, W = 256, H = 160;
+      const act = a.activity;
+      ctx.fillStyle = '#060c18'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#0f1c34'; ctx.fillRect(0, 0, W, 22);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#00e5ff'; ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillText(wfClip(a.role.title.toUpperCase(), 32), 8, 15);
+      let head = 'AI PROCESSING', headColor = '#38bdf8';
+      if (act === 'Completed') { head = 'SELESAI - HASIL DITERIMA'; headColor = '#34d399'; }
+      else if (act === 'Error') { head = 'ERROR - TUGAS GAGAL'; headColor = '#fb7185'; }
+      ctx.fillStyle = headColor; ctx.font = 'bold 12px Inter, sans-serif'; ctx.fillText(head, 8, 40);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = '11px Inter, sans-serif';
+      const label = a.taskLabel || '';
+      ctx.fillText(wfClip(label, 38), 8, 56);
+      if (label.length > 38) ctx.fillText(wfClip(label.slice(38), 38), 8, 70);
+      ctx.fillStyle = '#0b1324'; ctx.fillRect(8, 78, W - 16, 52);
+      if (act === 'Researching') {
+        for (let i = 0; i < 9; i++) {
+          const hgt = 10 + Math.abs(Math.sin(t * 1.5 + i * 0.8)) * 36;
+          ctx.fillStyle = i % 2 ? '#38bdf8' : '#00e5ff';
+          ctx.fillRect(16 + i * 25, 126 - hgt, 16, hgt);
+        }
+      } else if (act === 'Reviewing') {
+        const n = Math.floor(t * 1.2) % 5;
+        for (let i = 0; i < 4; i++) {
+          ctx.fillStyle = '#334155'; ctx.fillRect(34, 86 + i * 11, 150, 6);
+          ctx.fillStyle = i < n ? '#34d399' : '#475569'; ctx.fillRect(16, 84 + i * 11, 10, 9);
+        }
+      } else if (act === 'Thinking') {
+        for (let i = 0; i < 3; i++) {
+          ctx.fillStyle = Math.floor(t * 3) % 3 === i ? '#a5b4fc' : '#334155';
+          ctx.beginPath(); ctx.arc(108 + i * 20, 104, 6, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        const lines = 4, prog = (t * 0.6) % lines;
+        for (let i = 0; i < lines; i++) {
+          const wFull = 200 - (i % 3) * 30;
+          const w = i < Math.floor(prog) ? wFull : i === Math.floor(prog) ? wFull * (prog % 1) : 0;
+          ctx.fillStyle = act === 'Revising' ? '#fdba74' : '#7dd3fc';
+          ctx.fillRect(16, 86 + i * 11, w, 6);
+        }
+        if (Math.floor(t * 2) % 2) { ctx.fillStyle = '#ffffff'; ctx.fillRect(16 + 200 * (prog % 1), 84 + Math.floor(prog) * 11, 2, 9); }
+      }
+      // Bar indeterminate: tidak menampilkan persentase palsu
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(8, 140, W - 16, 8);
+      if (act === 'Completed') { ctx.fillStyle = '#34d399'; ctx.fillRect(8, 140, W - 16, 8); }
+      else if (act === 'Error') { ctx.fillStyle = '#fb7185'; ctx.fillRect(8, 140, W - 16, 8); }
+      else { const x = ((t * 90) % (W + 60)) - 60; ctx.fillStyle = '#00e5ff'; ctx.fillRect(Math.max(8, x), 140, Math.min(60, W - 8 - Math.max(8, x)), 8); }
+    }
+
+    function wfUpdateScreens(elapsed) {
+      const now = performance.now();
+      if (now - WF.lastScreenAt < 300) return;
+      WF.lastScreenAt = now;
+      wfAgentList().forEach(a => {
+        const s = a.screen;
+        if (!s) return;
+        const live = a.tasks > 0 || a.activity === 'Completed' || a.activity === 'Error';
+        if (!live) {
+          if (s.live) { s.mesh.material.map = s.origMap; s.mesh.material.needsUpdate = true; s.live = false; }
+          return;
+        }
+        if (!s.live) { s.mesh.material.map = s.tex; s.mesh.material.needsUpdate = true; s.live = true; }
+        wfDrawScreen(a, elapsed);
+        s.tex.needsUpdate = true;
+      });
+    }
+
+    function wfSetupChips() {
+      wfAgentList().forEach(a => {
+        const el = document.createElement('div');
+        el.className = 'wf-chip-3d';
+        overlayLayer.appendChild(el);
+        a.chipEl = el;
+      });
+    }
+
+    function wfUpdateChips() {
+      const w = window.innerWidth, h = window.innerHeight, v = WF.tmpVec;
+      wfAgentList().forEach(a => {
+        if (!a.chipEl) return;
+        const p = a.ent.mesh.position;
+        v.set(p.x, p.y + 1.98, p.z).project(camera);
+        if (v.z > 1) { if (a.chipEl.style.display !== 'none') a.chipEl.style.display = 'none'; return; }
+        a.chipEl.style.display = '';
+        a.chipEl.style.left = ((v.x * 0.5 + 0.5) * w) + 'px';
+        a.chipEl.style.top = ((-v.y * 0.5 + 0.5) * h) + 'px';
+        const info = WF_ACT[a.activity] || WF_ACT.Idle;
+        const text = `${info.icon} ${info.label}${a.tasks > 0 ? ' · AI⏳' : ''}${a.ent.data.manualBreak ? ' (Owner)' : ''}`;
+        if (text !== a.chipText) {
+          a.chipText = text;
+          a.chipEl.textContent = text;
+          a.chipEl.className = 'wf-chip-3d px-1.5 py-0.5 rounded-full text-[9px] font-bold shadow ' + info.cls;
+        }
+      });
+    }
+
+    function wfCreateProps(a) {
+      const mk = (geo, color) => new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, roughness: 0.4 }));
+      const cup = mk(new THREE.CylinderGeometry(0.05, 0.042, 0.1, 10), 0xf8fafc);
+      const phone = mk(new THREE.BoxGeometry(0.1, 0.17, 0.02), 0x0f172a);
+      const cig = mk(new THREE.CylinderGeometry(0.012, 0.012, 0.09, 6), 0xf1f5f9);
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 6), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+      tip.position.y = 0.05;
+      cig.add(tip);
+      cig.rotation.z = Math.PI / 2;
+      [cup, phone, cig].forEach(m => { m.position.set(0, -0.3, 0.13); m.visible = false; a.ent.rightArm.add(m); });
+      a.props = { cup, phone, cig };
+    }
+
+    // ---------- 13.15 Frame hook (dipanggil dari animate() kode lama) ----------
+    function applyWorkflowFrame(dt, elapsed) {
+      if (!WF.ready) return;
+      const now = Date.now();
+      wfAgentList().forEach(a => wfTickVisit(a, now));
+      wfTickMeetings(now);
+      wfTickBreaks(now);
+      wfAgentList().forEach(a => {
+        const ent = a.ent;
+        const moving = Math.hypot(ent.targetPos.x - ent.mesh.position.x, ent.targetPos.z - ent.mesh.position.z) > 0.14;
+        if (!moving && a.returning) a.returning = false;
+        const act = wfComputeActivity(a, moving, now);
+        if (act !== a.activity) { a.activity = act; wfOnActivityChange(a, now); }
+        wfAnimateAgent(a, act, moving, elapsed, now);
+      });
+      wfSeparation();
+      wfUpdateChips();
+      wfUpdateScreens(elapsed);
+      if (now - WF.lastUiAt > 600) {
+        WF.lastUiAt = now;
+        wfRenderStrip();
+        if (WF.ui.dirty && wfModalOpen()) wfRenderModal();
+      }
+    }
+
+    // ---------- 13.16 Dashboard (strip, fase chat, modal) ----------
+    function wfCounts() {
+      const c = { work: 0, disc: 0, brk: 0, idle: 0, walk: 0, done: 0, err: 0 };
+      wfAgentList().forEach(a => {
+        const act = a.activity;
+        if (WF_WORKING_ACTS.includes(act)) c.work++;
+        else if (act === 'Discussing' || act === 'Meeting') c.disc++;
+        else if (act === 'Break') c.brk++;
+        else if (act === 'Idle') c.idle++;
+        else if (act === 'Walking' || act === 'Returning') c.walk++;
+        if (a.taskState === 'done' && a.tasks === 0) c.done++;
+        if (a.taskState === 'error') c.err++;
+      });
+      const today = wfTodayKey();
+      c.vprod = WF.videos.filter(v => WF_WORKING_VSTATUS.includes(v.status)).length;
+      c.vwait = WF.videos.filter(v => v.status === 'awaiting-owner').length;
+      c.vok = WF.videos.filter(v => v.status === 'approved' || v.status === 'published').length;
+      c.okToday = WF.videos.filter(v => (v.status === 'approved' || v.status === 'published') && v.approvedDay === today).length;
+      return c;
+    }
+
+    function wfAfterOwnerAction() {
+      const ae = document.activeElement;
+      if (ae && ae.blur && document.getElementById('wf-modal-body') && document.getElementById('wf-modal-body').contains(ae)) ae.blur();
+      if (wfModalOpen()) wfRenderModal(true);
+    }
+
+    function wfSetText(id, text) { const el = document.getElementById(id); if (el && el.textContent !== text) el.textContent = text; }
+
+    function wfRenderStrip() {
+      const c = wfCounts();
+      const mode = document.getElementById('wf-mode-label');
+      if (mode) {
+        const txt = isAIConnected ? 'AI LIVE' : 'SIMULATION MODE';
+        if (mode.textContent !== txt) {
+          mode.textContent = txt;
+          mode.className = 'px-2 py-0.5 rounded-full font-extrabold ' + (isAIConnected ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300');
+          mode.title = isAIConnected
+            ? 'Status kerja agen berasal dari tugas AI sungguhan. Gerakan pantry/sapa acak tetap animasi.'
+            : 'Backend AI tidak terhubung: semua gerakan hanya animasi, tidak ada pekerjaan AI yang dijalankan.';
+        }
+      }
+      wfSetText('wf-c-work', `⌨️ ${c.work}`);
+      wfSetText('wf-c-disc', `🗣️ ${c.disc}`);
+      wfSetText('wf-c-break', `☕ ${c.brk}`);
+      wfSetText('wf-c-idle', `🪑 ${c.idle}`);
+      wfSetText('wf-c-done', `✅ ${c.done}`);
+      wfSetText('wf-c-err', `⚠️ ${c.err}`);
+      wfSetText('wf-c-vprod', `🎞️ ${c.vprod}`);
+      wfSetText('wf-c-vwait', `⏳ ${c.vwait}`);
+      wfSetText('wf-c-vok', `✔️ ${c.vok}`);
+      wfSetText('wf-c-target', `🎯 ${c.okToday}/${WF_DAILY_TARGET}`);
+      const badge = document.getElementById('wf-approval-badge');
+      if (badge) {
+        badge.textContent = String(c.vwait);
+        badge.classList.toggle('hidden', c.vwait === 0);
+      }
+    }
+
+    function wfPhaseText() {
+      const step = (() => {
+        const v = WF.videos.find(x => WF_WORKING_VSTATUS.includes(x.status) && !x.error);
+        if (WF.batch && WF.batch.status === 'planning') return 'perencanaan batch';
+        if (v) return `Video ${v.no} • ${(WF_VIDEO_STEPS[v.stepIdx] || {}).label || 'revisi'}`;
+        return '';
+      })();
+      switch (WF.phase) {
+        case 'awaiting-confirmation': return { t: '❓ Maximus menunggu jawaban "ok" untuk mulai produksi.', c: 'bg-amber-400/15 border-amber-400/40 text-amber-200' };
+        case 'executing': return { t: `🎬 Produksi berjalan${step ? ' • ' + step : ''} (klik untuk detail)`, c: 'bg-emerald-500/10 border-emerald-400/30 text-emerald-200' };
+        case 'paused': return { t: `⏸️ Produksi dijeda${WF.lastError ? ' karena error' : ''} — klik ▶ Lanjutkan di panel Produksi.`, c: 'bg-rose-500/10 border-rose-400/30 text-rose-200' };
+        default: return { t: '💬 Diskusi dengan Maximus — agen lain belum diperintah. Ucapkan "kerjakan video tersebut" untuk mulai.', c: 'bg-sky-500/10 border-sky-400/25 text-sky-200' };
+      }
+    }
+
+    function wfRenderPhaseUI() {
+      const el = document.getElementById('mgr-phase-label');
+      const p = wfPhaseText();
+      if (el) { el.textContent = p.t; el.className = `mb-1.5 px-2.5 py-1 rounded-xl border text-[10px] font-semibold cursor-pointer ${p.c}`; }
+      const btn = document.getElementById('wf-pause-btn');
+      if (btn) btn.textContent = WF.running ? '⏸️ Jeda' : '▶️ Lanjutkan';
+      wfMarkDirty();
+    }
+
+    function wfModalOpen() { const m = document.getElementById('workflow-modal'); return m && !m.classList.contains('hidden'); }
+    function openWorkflowModal() {
+      const m = document.getElementById('workflow-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      const bs = document.getElementById('wf-batch-size'); if (bs) bs.value = String(WF.settings.batchSize);
+      const ab = document.getElementById('wf-autobreak'); if (ab) ab.checked = !!WF.settings.autoBreak;
+      const sm = document.getElementById('wf-smoke'); if (sm) sm.checked = !!WF.settings.smokeAnim;
+      WF.ui.dirty = true;
+      wfRenderModal(true);
+    }
+    function closeWorkflowModal() {
+      const m = document.getElementById('workflow-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function wfSwitchTab(tab) { WF.ui.tab = tab; wfRenderModal(true); }
+
+    function wfBadge(text, cls) { return `<span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold ${cls}">${escapeHtmlSafe(text)}</span>`; }
+    function wfDetails(key, summary, inner) {
+      return `<details data-k="${wfEsc(key)}" class="rounded-xl bg-slate-950/50 border border-white/10"><summary class="cursor-pointer px-2.5 py-1.5 text-[11px] font-bold text-slate-200">${summary}</summary><div class="px-2.5 pb-2.5 space-y-2">${inner}</div></details>`;
+    }
+    function wfPre(text) { return `<div class="wf-pre text-[11px] text-slate-200 leading-relaxed">${escapeHtmlSafe(text)}</div>`; }
+
+    function wfRenderModal(force) {
+      const body = document.getElementById('wf-modal-body');
+      if (!body) return;
+      const ae = document.activeElement;
+      if (!force && ae && body.contains(ae) && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT')) return; // jangan ganggu Owner yang sedang mengetik
+      WF.ui.dirty = false;
+
+      document.querySelectorAll('#workflow-modal .wf-tab').forEach(b => {
+        b.className = 'wf-tab px-3 py-1 rounded-xl ' + (b.dataset.wftab === WF.ui.tab ? 'bg-sky-400 text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20');
+      });
+      const btn = document.getElementById('wf-pause-btn');
+      if (btn) btn.textContent = WF.running ? '⏸️ Jeda' : '▶️ Lanjutkan';
+      wfSetText('wf-modal-sub', `${isAIConnected ? 'AI LIVE' : 'SIMULATION MODE'} • Fase: ${wfPhaseText().t} • Pemanggilan AI batch ini: ${WF.callsThisBatch}/${WF_MAX_CALLS_PER_BATCH}`);
+
+      const c = wfCounts();
+      const cells = [
+        ['Mode', isAIConnected ? 'AI LIVE' : 'SIMULASI', isAIConnected ? 'text-emerald-300' : 'text-rose-300'],
+        ['Total Agen', '13', 'text-white'], ['Bekerja', c.work, 'text-sky-300'], ['Diskusi/Rapat', c.disc, 'text-fuchsia-300'],
+        ['Istirahat', c.brk, 'text-yellow-200'], ['Idle', c.idle, 'text-slate-300'], ['Selesai Tugas', c.done, 'text-emerald-300'],
+        ['Error', c.err, 'text-rose-300'], ['Video Produksi', c.vprod, 'text-sky-200'], ['Menunggu Owner', c.vwait, 'text-amber-300'],
+        ['Disetujui', c.vok, 'text-emerald-300'], ['Target Hari Ini', `${c.okToday}/${WF_DAILY_TARGET}`, 'text-amber-300']
+      ];
+      const stats = document.getElementById('wf-stats');
+      if (stats) stats.innerHTML = cells.map(([l, v, cls]) => `<div class="p-1.5 rounded-xl bg-white/5 border border-white/10 text-center"><div class="text-slate-400 font-semibold">${l}</div><div class="font-extrabold text-sm ${cls}">${escapeHtmlSafe(String(v))}</div></div>`).join('');
+
+      const openKeys = new Set(Array.from(body.querySelectorAll('details[data-k]')).filter(d => d.open).map(d => d.dataset.k));
+      const scroll = body.scrollTop;
+      let html = '';
+      if (WF.ui.tab === 'agents') html = wfRenderAgentsTab();
+      else if (WF.ui.tab === 'discussions') html = wfRenderDiscussionsTab();
+      else if (WF.ui.tab === 'messages') html = wfRenderMessagesTab();
+      else if (WF.ui.tab === 'reports') html = wfRenderReportsTab();
+      else html = wfRenderVideosTab();
+      body.innerHTML = html;
+      body.querySelectorAll('details[data-k]').forEach(d => { if (openKeys.has(d.dataset.k)) d.open = true; });
+      body.scrollTop = scroll;
+    }
+
+    function wfRenderVideosTab() {
+      let html = '';
+      if (WF.lastError) {
+        html += `<div class="p-2.5 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-200"><b>⚠️ Produksi dijeda karena error</b> (${escapeHtmlSafe(WF.lastError.time)}) — ${escapeHtmlSafe(WF.lastError.label)}: ${escapeHtmlSafe(WF.lastError.message)}<br/><button type="button" onclick="wfTogglePause()" class="mt-1.5 px-3 py-1 rounded-lg bg-rose-400 text-slate-950 font-bold">🔄 Coba Lagi / Lanjutkan</button></div>`;
+      }
+      if (WF.waitingFor) {
+        html += `<div class="p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/30 text-amber-200">⏳ Menunggu ${escapeHtmlSafe(wfAgentName(WF.waitingFor))} dikembalikan bekerja oleh Owner.</div>`;
+      }
+      if (!WF.batches.length) {
+        return html + `<div class="py-10 text-center text-slate-400">Belum ada batch produksi.<br/>Diskusikan brief video dengan <b class="text-amber-300">Maximus</b> di Team Chat. Produksi dimulai setelah Anda mengetik <b class="text-amber-300">"kerjakan video tersebut"</b>, atau menjawab <b class="text-amber-300">"ok"</b> saat Maximus bertanya <i>"Apakah sudah siap saya kerjakan?"</i>.</div>`;
+      }
+      const planLabels = ['Brief final (AI Manager)', 'Riset tren (Research)', 'Konsep video (Content Strategist)', 'Prioritas (AI Manager)'];
+      WF.batches.slice(0, 6).forEach(b => {
+        const vids = WF.videos.filter(v => v.batchId === b.id).sort((x, y) => x.priority - y.priority);
+        const stCls = b.status === 'planning' ? 'bg-sky-500 text-white' : b.status === 'production' ? 'bg-emerald-500 text-slate-950' : b.status === 'cancelled' ? 'bg-slate-600 text-white' : 'bg-emerald-700 text-white';
+        let planning = '';
+        if (b.status === 'planning' || (b.status === 'cancelled' && !vids.length)) {
+          planning = `<div class="flex flex-wrap gap-1.5">${planLabels.map((l, i) => wfBadge(`${i < b.planning.step ? '✓' : i === b.planning.step ? '▶' : '•'} ${l}`, i < b.planning.step ? 'bg-emerald-500/30 text-emerald-200' : i === b.planning.step ? 'bg-sky-500 text-white' : 'bg-white/10 text-slate-400')).join('')}</div>`;
+        }
+        const planDocs = [
+          b.brief ? wfDetails(`${b.id}-brief`, '📌 Brief final', wfPre(b.brief)) : '',
+          b.planning.research ? wfDetails(`${b.id}-research`, `🔎 Laporan riset — ${escapeHtmlSafe(wfAgentName('research'))}`, wfPre(b.planning.research)) : '',
+          b.planning.concepts ? wfDetails(`${b.id}-concepts`, `💡 Konsep — ${escapeHtmlSafe(wfAgentName('strategist'))}`, wfPre(b.planning.concepts)) : '',
+          b.planning.priority ? wfDetails(`${b.id}-prio`, `🗂️ Prioritas — ${escapeHtmlSafe(wfAgentName('manager'))}`, wfPre(b.planning.priority)) : ''
+        ].join('');
+        html += `<div class="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-extrabold text-white">Batch ${escapeHtmlSafe(b.createdAt)} • ${b.targetCount} video</div>
+            ${wfBadge(b.status.toUpperCase(), stCls)}
+          </div>
+          ${b.error ? `<div class="text-rose-300">⚠️ ${escapeHtmlSafe(b.error)}</div>` : ''}
+          ${planning}${planDocs}
+          ${vids.map(wfVideoCard).join('')}
+        </div>`;
+      });
+      return html;
+    }
+
+    function wfVideoCard(v) {
+      const st = WF_VSTATUS[v.status] || [v.status, 'bg-slate-600 text-white'];
+      const working = WF_WORKING_VSTATUS.includes(v.status);
+      const finished = ['awaiting-owner', 'approved', 'published'].includes(v.status);
+      const dots = WF_VIDEO_STEPS.map((s, i) => {
+        const done = finished || i < v.stepIdx;
+        const cur = working && i === v.stepIdx;
+        const who = wfAgentName(wfResolve(s.to, v));
+        return `<span title="${wfEsc(s.label + ' — ' + who)}" class="px-1.5 py-0.5 rounded-md text-[9px] font-bold ${done ? 'bg-emerald-500/25 text-emerald-200' : cur ? 'bg-sky-500 text-white animate-pulse' : 'bg-white/5 text-slate-500'}">${i + 1}. ${escapeHtmlSafe(WF_STEP_TITLES[s.key].split(' ')[0])}</span>`;
+      }).join('');
+      let actions = '';
+      if (v.status === 'awaiting-owner') {
+        const draft = WF.ui.drafts[v.id] || '';
+        actions = `<div class="p-2 rounded-xl bg-amber-400/10 border border-amber-400/30 space-y-1.5">
+          <div class="text-amber-200 font-bold">⏳ Menunggu keputusan Owner — video ini BELUM dipublikasikan.</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="wfOwnerApprove('${v.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold">✅ Setujui Video Ini</button>
+            <button type="button" onclick="wfOpenVideoDeliverable('${v.id}')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold">📄 Periksa Dokumen</button>
+          </div>
+          <textarea id="wf-rev-${v.id}" rows="2" oninput="WF.ui.drafts['${v.id}']=this.value" placeholder="Catatan revisi untuk AI Manager (wajib diisi bila minta revisi)…" class="w-full bg-slate-950/70 border border-white/15 rounded-xl px-2.5 py-1.5 text-[11px] text-white focus:outline-none focus:border-amber-400">${escapeHtmlSafe(draft)}</textarea>
+          <button type="button" onclick="wfOwnerRequestRevision('${v.id}')" class="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white font-bold">↩️ Minta Revisi</button>
+        </div>`;
+      } else if (v.status === 'approved') {
+        actions = `<div class="p-2 rounded-xl bg-emerald-500/10 border border-emerald-400/30 space-y-1.5">
+          <div class="text-emerald-200 font-semibold">Disetujui ${escapeHtmlSafe(v.approvedAt || '')}. Sistem tidak mengunggah otomatis — tandai setelah Anda mengunggah sendiri.</div>
+          <div class="flex flex-wrap gap-1.5 items-center">
+            <input id="wf-url-${v.id}" type="text" placeholder="Link video (opsional)" class="flex-1 min-w-[180px] bg-slate-950/70 border border-white/15 rounded-xl px-2.5 py-1.5 text-[11px] text-white focus:outline-none" />
+            <button type="button" onclick="wfOwnerMarkPublished('${v.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-400 text-slate-950 font-bold">📢 Tandai Sudah Dipublikasikan</button>
+            <button type="button" onclick="wfOpenVideoDeliverable('${v.id}')" class="px-3 py-1.5 rounded-xl bg-white/10 text-white font-bold">📄 Dokumen</button>
+          </div>
+        </div>`;
+      } else if (v.status === 'published') {
+        actions = `<div class="text-emerald-300">📢 Dikonfirmasi Owner ${escapeHtmlSafe(v.publishedAt || '')}${v.publishUrl ? ' • ' + escapeHtmlSafe(v.publishUrl) : ''} <button type="button" onclick="wfOpenVideoDeliverable('${v.id}')" class="ml-1 underline">dokumen</button></div>`;
+      }
+      const outputs = WF_VIDEO_STEPS.filter(s => v.outputs[s.key]).map(s => {
+        const who = wfResolve(s.to, v);
+        return `<div><div class="text-[10px] font-extrabold text-amber-300">${escapeHtmlSafe(WF_STEP_TITLES[s.key])} — ${escapeHtmlSafe(wfAgentName(who))} (${escapeHtmlSafe(wfAgentTitle(who))})</div>${wfPre(v.outputs[s.key])}</div>`;
+      }).join('');
+      const revs = v.revisionLog.map(r => `<div class="text-[10px] text-orange-200">✏️ ${escapeHtmlSafe(r.time)} • ${r.source === 'owner' ? 'Owner' : 'AI Manager'} → ${escapeHtmlSafe(r.agent)} (${escapeHtmlSafe(r.step)}): ${escapeHtmlSafe(r.note)}</div>`).join('');
+      const curStep = WF_VIDEO_STEPS[v.stepIdx];
+      return `<div class="p-2.5 rounded-xl bg-slate-950/40 border border-white/10 space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0"><span class="font-extrabold text-white">Video ${v.no}: ${escapeHtmlSafe(v.title)}</span>
+            <span class="text-[10px] text-slate-400"> • ${escapeHtmlSafe(wfFmtLabel(v))} • prioritas ${v.priority} • revisi ${v.revisions}</span></div>
+          ${wfBadge(st[0], st[1])}
+        </div>
+        ${working && curStep ? `<div class="text-[10px] text-sky-200">Tahap saat ini: <b>${escapeHtmlSafe(v.pendingRevision ? 'Revisi ' + WF_STEP_TITLES[(WF_REVISE_MAP[v.pendingRevision.agentKey] || {}).step || 'edit'] : v.ownerRevision ? 'Revisi permintaan Owner' : curStep.label)}</b> — ${escapeHtmlSafe(wfAgentName(wfResolve(curStep.to, v)))}</div>` : ''}
+        ${v.error ? `<div class="text-rose-300">⚠️ ${escapeHtmlSafe(v.error)}</div>` : ''}
+        <div class="flex flex-wrap gap-1">${dots}</div>
+        ${v.flags.length ? `<div class="text-[10px] text-amber-200">${v.flags.map(f => '⚑ ' + escapeHtmlSafe(f)).join('<br/>')}</div>` : ''}
+        ${revs}
+        ${actions}
+        ${outputs ? wfDetails(`${v.id}-out`, '📂 Hasil kerja per tahap (dari AI)', `<div class="text-[10px] text-slate-400">Konsep: ${escapeHtmlSafe(wfClip(v.concept, 400))}</div>${outputs}`) : ''}
+      </div>`;
+    }
+
+    function wfRenderAgentsTab() {
+      const stateBadge = a => {
+        if (a.tasks > 0) return wfBadge('PROCESSING', 'bg-sky-500 text-white');
+        if (a.taskState === 'error') return wfBadge('ERROR', 'bg-rose-600 text-white');
+        if (a.taskState === 'done') return wfBadge('SELESAI', 'bg-emerald-500 text-slate-950');
+        return wfBadge('MENUNGGU TUGAS', 'bg-white/10 text-slate-300');
+      };
+      const rows = wfAgentList().map(a => {
+        const info = WF_ACT[a.activity] || WF_ACT.Idle;
+        const partner = a.visit ? wfAgentName(a.visit.partnerKey) : (a.hostUntil > Date.now() ? wfAgentName(a.hostPartner) : '');
+        return `<div class="p-2.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="min-w-0"><span class="font-extrabold text-white">${escapeHtmlSafe(a.name)}</span> <span class="text-[10px] text-amber-300">${escapeHtmlSafe(a.role.title)}</span> <span class="text-[10px] text-slate-500">• ${escapeHtmlSafe(a.role.room)}</span></div>
+            <div class="flex items-center gap-1">${wfBadge(info.icon + ' ' + info.label, info.cls)}${stateBadge(a)}${a.ent.data.manualBreak ? wfBadge('ISTIRAHAT (OWNER)', 'bg-yellow-200 text-slate-900') : ''}</div>
+          </div>
+          <div class="text-[11px] text-slate-300">Tugas: ${escapeHtmlSafe(a.tasks > 0 ? a.taskLabel : (a.taskLabel ? 'terakhir — ' + a.taskLabel : 'belum ada'))}${partner ? ` • Diskusi dengan <b>${escapeHtmlSafe(partner)}</b>` : ''}${a.brk ? ` • Break: ${escapeHtmlSafe(a.brk.type.label)}` : ''}</div>
+          <div class="text-[10px] text-slate-400">Selesai ${a.done} • Gagal ${a.failed} • Koneksi AI: ${isAIConnected ? '<span class="text-emerald-300">terhubung</span>' : '<span class="text-rose-300">tidak terhubung</span>'}${a.lastError ? ` • <span class="text-rose-300">Error: ${escapeHtmlSafe(a.lastError)}</span>` : ''}</div>
+          ${a.lastResult ? wfDetails(`ag-${a.key}-res`, 'Hasil kerja terakhir', wfPre(wfClip(a.lastResult, 3000))) : ''}
+          ${a.history.length ? wfDetails(`ag-${a.key}-hist`, 'Riwayat aktivitas', a.history.map(h => `<div class="text-[10px] text-slate-300">${escapeHtmlSafe(h.time)} — ${escapeHtmlSafe(h.text)}</div>`).join('')) : ''}
+        </div>`;
+      }).join('');
+      return `<div class="text-[10px] text-slate-400">Flavia (Main Lobby) tetap sebagai resepsionis dan di luar 13 agen alur produksi.</div>${rows}`;
+    }
+
+    function wfRenderDiscussionsTab() {
+      if (!WF.discussions.length) return '<div class="py-8 text-center text-slate-400">Belum ada diskusi atau rapat. Diskusi muncul saat agen menyerahkan hasil kerja AI ke agen berikutnya.</div>';
+      return WF.discussions.slice(0, 80).map(d => `<div class="p-2.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div><span class="font-extrabold ${d.type === 'Rapat' ? 'text-violet-300' : 'text-fuchsia-300'}">${d.type === 'Rapat' ? '📋 Rapat' : '🗣️ Diskusi'}</span> <span class="text-white font-semibold">${escapeHtmlSafe(d.participants.map(wfAgentName).join(' ↔ '))}</span></div>
+          <div class="flex items-center gap-1.5">${wfBadge(d.status, /Selesai/.test(d.status) ? 'bg-emerald-500/30 text-emerald-200' : /Dibatalkan/.test(d.status) ? 'bg-slate-600 text-white' : 'bg-sky-500/30 text-sky-200')}<span class="text-[10px] text-slate-400">${escapeHtmlSafe(d.time)}</span></div>
+        </div>
+        <div class="text-[11px] text-amber-200 font-semibold">Topik: ${escapeHtmlSafe(d.topic)}</div>
+        <div class="text-[11px] text-slate-300 wf-pre">${escapeHtmlSafe(d.summary || '')}</div>
+        ${d.followUp ? `<div class="text-[10px] text-slate-400">Tindak lanjut: ${escapeHtmlSafe(d.followUp)}</div>` : ''}
+      </div>`).join('');
+    }
+
+    function wfRenderMessagesTab() {
+      if (!WF.messages.length) return '<div class="py-8 text-center text-slate-400">Belum ada komunikasi AI.</div>';
+      return WF.messages.slice(0, 120).map(m => {
+        const badge = m.status === 'done' ? wfBadge('HASIL DITERIMA', 'bg-emerald-500 text-slate-950') : m.status === 'failed' ? wfBadge('GAGAL', 'bg-rose-600 text-white') : wfBadge('PROCESSING', 'bg-sky-500 text-white');
+        return `<div class="p-2.5 rounded-xl bg-white/5 border border-white/10 space-y-1">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div><span class="font-bold text-white">${escapeHtmlSafe(wfAgentName(m.from))}</span> <span class="text-slate-400">→</span> <span class="font-bold text-amber-300">${escapeHtmlSafe(wfAgentName(m.to))}</span> <span class="text-[10px] text-slate-400">(${escapeHtmlSafe(wfAgentTitle(m.to))})</span></div>
+            <div class="flex items-center gap-1.5">${badge}<span class="text-[10px] text-slate-400">${escapeHtmlSafe(m.time)}${m.ms ? ' • ' + (m.ms / 1000).toFixed(1) + ' dtk' : ''}</span></div>
+          </div>
+          <div class="text-[11px] text-sky-200">Konteks: ${escapeHtmlSafe(m.context)}</div>
+          ${m.error ? `<div class="text-rose-300 text-[11px]">⚠️ ${escapeHtmlSafe(m.error)}</div>` : ''}
+          ${wfDetails(`msg-${m.id}`, 'Instruksi & hasil', `<div class="text-[10px] text-slate-400">Instruksi:</div>${wfPre(m.task)}${m.result ? `<div class="text-[10px] text-slate-400">Hasil:</div>${wfPre(wfClip(m.result, 6000))}` : ''}`)}
+        </div>`;
+      }).join('');
+    }
+
+    function wfRenderReportsTab() {
+      const head = `<div class="text-[11px] text-slate-300">${WF.reportBusy ? '⏳ Laporan sedang disusun Analytics & AI Manager…' : 'Klik <b>📊 Laporan Harian</b> untuk meminta laporan baru. Data performa platform belum terhubung, jadi laporan tidak memuat angka views/pendapatan nyata.'}</div>`;
+      if (!WF.reports.length) return head;
+      return head + WF.reports.map(r => `<div class="p-2.5 rounded-xl bg-white/5 border border-white/10 space-y-1.5">
+        <div class="font-extrabold text-white">Laporan ${escapeHtmlSafe(r.day)} • ${escapeHtmlSafe(r.time)}</div>
+        ${wfDetails(`rep-${r.id}-a`, `📈 Analytics — ${escapeHtmlSafe(wfAgentName('analytics'))}`, wfPre(r.analytics))}
+        ${wfDetails(`rep-${r.id}-m`, `🧭 Evaluasi & Strategi — ${escapeHtmlSafe(wfAgentName('manager'))}`, wfPre(r.manager))}
+      </div>`).join('');
+    }
+
+    // ---------- 13.17 Penyimpanan riwayat (localStorage, tanpa data rahasia) ----------
+    let wfSaveTimer = null;
+    function wfSaveState() { clearTimeout(wfSaveTimer); wfSaveTimer = setTimeout(wfSaveNow, 700); }
+    function wfSaveNow() {
+      const pack = (msgClip, batchN) => {
+        const keep = WF.batches.slice(0, batchN);
+        const keepIds = new Set(keep.map(b => b.id));
+        return JSON.stringify({
+          v: 1, savedAt: Date.now(),
+          phase: WF.phase === 'executing' ? 'paused' : WF.phase,
+          batchId: WF.batch ? WF.batch.id : null,
+          batches: keep,
+          videos: WF.videos.filter(v => keepIds.has(v.batchId)).map(v => { const c = Object.assign({}, v); delete c.deliverable; return c; }),
+          messages: WF.messages.slice(0, 120).map(m => Object.assign({}, m, { result: wfClip(m.result, msgClip) })),
+          discussions: WF.discussions.slice(0, 80),
+          managerChat: WF.managerChat.slice(-30),
+          reports: WF.reports.slice(0, 10),
+          settings: WF.settings,
+          lastError: WF.lastError,
+          agents: Object.fromEntries(wfAgentList().map(a => [a.key, { done: a.done, failed: a.failed, lastResult: wfClip(a.lastResult, 800), lastError: a.lastError, taskLabel: a.taskLabel, history: a.history.slice(0, 10) }]))
+        });
+      };
+      try { localStorage.setItem(WF_STORAGE_KEY, pack(4000, 6)); }
+      catch (e1) {
+        try { localStorage.setItem(WF_STORAGE_KEY, pack(500, 2)); }
+        catch (e2) {
+          if (!WF.storageWarned) { WF.storageWarned = true; wfAct('⚠️', 'Riwayat tidak tersimpan', 'Penyimpanan browser penuh atau tidak tersedia'); }
+        }
+      }
+    }
+
+    function wfLoadState() {
+      let data = null;
+      try { const raw = localStorage.getItem(WF_STORAGE_KEY); data = raw ? JSON.parse(raw) : null; } catch (_) { data = null; }
+      if (!data || data.v !== 1) return;
+      WF.batches = Array.isArray(data.batches) ? data.batches : [];
+      WF.videos = Array.isArray(data.videos) ? data.videos : [];
+      WF.messages = (data.messages || []).map(m => m.status === 'processing' ? Object.assign(m, { status: 'failed', error: 'Terputus karena halaman dimuat ulang' }) : m);
+      WF.discussions = (data.discussions || []).map(d => /Selesai|Dibatalkan|via sistem/.test(d.status || '') ? d : Object.assign(d, { status: 'Selesai (halaman dimuat ulang)' }));
+      WF.managerChat = data.managerChat || [];
+      WF.reports = data.reports || [];
+      Object.assign(WF.settings, data.settings || {});
+      WF.lastError = data.lastError || null;
+      WF.batch = WF.batches.find(b => b.id === data.batchId) || null;
+      Object.entries(data.agents || {}).forEach(([k, s]) => {
+        const a = WF.agents[k];
+        if (!a) return;
+        a.done = s.done || 0; a.failed = s.failed || 0; a.lastResult = s.lastResult || ''; a.lastError = s.lastError || '';
+        a.taskLabel = s.taskLabel || ''; a.history = s.history || [];
+        a.taskState = a.lastError ? 'error' : (a.done ? 'done' : 'idle');
+      });
+      WF.phase = data.phase === 'awaiting-confirmation' ? 'awaiting-confirmation' : 'discussing';
+      if (wfHasPendingWork()) WF.phase = 'paused';
+      WF.videos.filter(v => ['awaiting-owner', 'approved', 'published'].includes(v.status))
+        .sort((x, y) => (x.createdTs || 0) - (y.createdTs || 0))
+        .forEach(v => wfUpsertVideoDeliverable(v, true));
+      WF.reports.slice().reverse().forEach(r => wfPushReportDeliverable(r, true));
+      refreshDeliverablesModalUI(false);
+      WF.managerChat.slice(-4).forEach(t => appendChat(t.role === 'owner' ? 'SuperSEIYA' : 'Maximus', t.text));
+      appendChat('Sistem', `Riwayat produksi dimuat: ${WF.videos.length} video, ${WF.messages.length} pesan AI.${WF.phase === 'paused' ? ' Ada pekerjaan tertunda — klik ▶ Lanjutkan di panel 🎬 Produksi.' : ''}`);
+    }
+
+    // ---------- 13.18 Inisialisasi ----------
+    function wfInit() {
+      WF_ROLES.forEach(role => {
+        const ent = characterEntities.find(e => e.data.id === role.agentId);
+        if (!ent) { console.warn('[WORKFLOW] Karakter tidak ditemukan:', role.agentId); return; }
+        const d = ent.data;
+        d.legacyAlias = d.alias;
+        d.alias = role.title;
+        if (!d.roles.includes(role.title)) d.roles = [role.title].concat(d.roles);
+        d.task = 'Menunggu tugas dari AI Manager.';
+        const head = ent.mesh.children.find(c => Math.abs(c.position.y - 1.42) < 0.01);
+        const hair = ent.mesh.children.find(c => Math.abs(c.position.y - 1.66) < 0.01);
+        const a = {
+          key: role.key, role, ent, name: d.name,
+          tasks: 0, taskState: 'idle', taskLabel: '', taskActivity: null, videoId: null,
+          activity: 'Idle', idleSince: Date.now(), returning: false,
+          visit: null, meeting: null, brk: null, hostUntil: 0, hostPartner: null,
+          flash: null, flashUntil: 0, chatThinking: false,
+          history: [], done: 0, failed: 0, lastResult: '', lastError: '', lastBreakEnd: 0,
+          head, hair, props: null, screen: null, chipEl: null, chipText: ''
+        };
+        WF.agents[role.key] = a;
+        WF.byId[d.id] = a;
+        wfCreateProps(a);
+      });
+      const flavia = AGENTS_ROSTER.find(x => x.id === 'hub-3');
+      if (flavia) flavia.alias = 'AI Receptionist & Operational Desk (di luar 13 agen alur produksi)';
+      wfSetupChips();
+      wfSetupScreens();
+      wfLoadState();
+      WF.ready = true;
+      wfRenderPhaseUI();
+      wfRenderStrip();
+      renderRightPanel();
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && wfModalOpen()) closeWorkflowModal(); });
+    }
+    wfInit();
   </script>
 </body>
 </html>
